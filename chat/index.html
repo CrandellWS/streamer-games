@@ -86,6 +86,10 @@ body.transparent { background: transparent; }
   <div class="row"><input id="kickIn" placeholder="your Kick channel name" spellcheck="false" autocomplete="off"><button id="kickBtn" class="primary">Connect</button></div>
   <input id="kickRoom" placeholder="chatroom ID (optional, only if the lookup is blocked)" spellcheck="false" style="margin-top:6px">
   <div id="kickState">Kick: not connected</div>
+  <div id="kickAsk" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--gold);border-radius:8px;font-size:13px">
+    <div id="kickAskText"></div>
+    <button id="kickAllow" class="primary">Allow</button><button id="kickIgnore">Ignore</button>
+  </div>
   <div id="kickSkip" style="font-size:12px;color:var(--gold);margin-top:4px"></div>
   <div class="help" id="kickHelp">
     <b>Kick:</b> type your channel name above and click <b>Connect</b>. No bot needed. Results show on screen (an OBS browser source works too).<br>
@@ -261,7 +265,7 @@ const KICK_FALLBACK = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };   // publ
 const KICK_KEY_RE = /^[a-f0-9]{16,32}$/i, KICK_CL_RE = /^[a-z0-9]{2,8}$/;
 const KICK_WS = (k, c) => "wss://ws-" + c + ".pusher.com/app/" + encodeURIComponent(k) + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
 let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kPingT = null, kRun = 0, kAtt = 0, kMsgs = 0;
-let kKey = KICK_FALLBACK.key, kCluster = KICK_FALLBACK.cluster, kKeyTried = new Set(), kKeySrc = "built-in", kOpens = 0;
+let kKeyOk = null, kKey = KICK_FALLBACK.key, kCluster = KICK_FALLBACK.cluster, kKeyTried = new Set(), kKeySrc = "built-in", kOpens = 0;
 function kState(cls, text, pill) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; pillK = pill === undefined ? pillK : pill; renderPill(); }
 const kOffText = j => "direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.";
 function kStop(text) { kwant = false; kClose(); $("kickBtn").textContent = "Connect"; kState("bad", text, { s: "off", t: "Kick stopped" }); }
@@ -415,7 +419,7 @@ async function kConnect() {
   if (j && j.disabled) return kStop(kOffText(j));
   kKey = KICK_FALLBACK.key; kCluster = KICK_FALLBACK.cluster; kKeySrc = "built-in";
   if (j && j.key) { kKey = j.key; kKeySrc = "kick-key.json"; if (j.cluster) kCluster = j.cluster; }
-  if (qs.get("kickkey") && KICK_KEY_RE.test(qs.get("kickkey"))) { kKey = qs.get("kickkey"); kKeySrc = "?kickkey="; }   // testing override
+  if (kKeyOk) { kKey = kKeyOk; kKeySrc = "?kickkey="; }   // testing override: only after the streamer confirmed the link, this visit only, never saved
   kOpen(run0);
 }
 function kDisconnect() { kwant = false; kClose(); store.set("hos.kickChannel", ""); $("kickBtn").textContent = "Connect"; kState("", "not connected", null); }
@@ -424,7 +428,23 @@ $("kickIn").onkeydown = e => { if (e.key === "Enter") kConnect(); };
 addEventListener("offline", () => { if (!kwant) return; kAtt++; clearTimeout(kRetry); kDrop(); kState("bad", "no internet connection. It will reconnect by itself when the connection is back.", { s: "", t: "Kick offline" }); });
 addEventListener("online", () => { if (kwant && !kws) { kTry = 0; clearTimeout(kRetry); kOpen(kRun); } });   // network is back: don't wait out the backoff
 window.__kick = { get state() { return { want: kwant, room: kroom, msgs: kMsgs, opens: kOpens, queued: kQ.length, key: kKey, keySrc: kKeySrc, open: !!kws, text: $("kickState").textContent, pill: $("pillText").textContent }; }, handle: kPublication };
-{ const sc = qs.get("kick") || store.get("hos.kickChannel"); if (sc) { $("kickIn").value = sc; kConnect(); } }
+/* Links never change saved settings by themselves. ?kick=<channel> and ?kickkey=<key> only ask: a notice in the panel says what the
+   link wants, and nothing is saved or switched until the streamer clicks Allow. They are removed from the address bar either way. */
+{
+  const u = new URLSearchParams(location.search), wantCh = (u.get("kick") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40),
+        wantKey = KICK_KEY_RE.test(u.get("kickkey") || "") ? u.get("kickkey") : null, saved = store.get("hos.kickChannel");
+  qs.delete("kick"); qs.delete("kickkey");
+  if (u.has("kick") || u.has("kickkey")) { u.delete("kick"); u.delete("kickkey"); history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : "")); }
+  if (saved) { $("kickIn").value = saved; kConnect(); }   // the streamer's own earlier choice
+  const ask = [wantCh && wantCh !== saved ? "Kick channel: " + wantCh : "", wantKey ? "test chat key: " + wantKey.slice(0, 6) + "…" : ""].filter(Boolean);
+  if (ask.length && qs.get("admin") !== "false") {
+    if (wantCh && !saved) $("kickIn").value = wantCh;   // pre-fill only
+    $("kickAskText").textContent = "This link wants to change: " + ask.join("; ") + ". Only continue if you trust whoever sent it. Nothing is saved until you click Allow.";
+    $("kickAsk").style.display = "block"; $("panel").classList.add("open");
+    $("kickAllow").onclick = () => { $("kickAsk").style.display = "none"; kKeyOk = wantKey; if (wantCh) $("kickIn").value = wantCh; if (wantCh || (wantKey && saved)) kConnect(); };
+    $("kickIgnore").onclick = () => { $("kickAsk").style.display = "none"; if (!saved) $("kickIn").value = ""; };
+  }
+}
 
 /* ---------- relay socket ---------- */
 let ws = null, on = false, ping = null;
