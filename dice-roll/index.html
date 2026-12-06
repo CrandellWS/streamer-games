@@ -1675,11 +1675,13 @@ window.addEventListener('message', function(e) {
       break;
     case 'dice:result':
       // External result injection (bypass roll)
-      if (msg.name && msg.rolls) {
+      if (msg.name && Array.isArray(msg.rolls) && msg.rolls.length) {
+        // Values end up in markup and loops: force each to an integer 1-6, cap the count.
+        const rolls = msg.rolls.slice(0, 10).map(v => Math.max(1, Math.min(6, Math.trunc(Number(v)) || 1)));
         const p = state.players.find(x => x.name === msg.name);
         if (p) {
-          p.rolls = msg.rolls;
-          p.total = msg.rolls.reduce((s, v) => s + v, 0);
+          p.rolls = rolls;
+          p.total = rolls.reduce((s, v) => s + v, 0);
           state.players.sort((a, b) => b.total - a.total);
           renderLeaderboard();
         }
