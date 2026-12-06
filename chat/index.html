@@ -204,7 +204,7 @@ const post = msg => {
   return true;
 };
 /* Text that goes back to chat (a bot will say it): plain text only, no control or direction-override characters. */
-const say = v => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+const say = v => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b\u200c\u200e\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\ufeff]/g, "").replace(/\s+/g, " ").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- chat command -> game ---------- */
