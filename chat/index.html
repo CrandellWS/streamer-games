@@ -49,11 +49,20 @@ body.transparent { background: transparent; }
 #panel ol { padding-left: 20px; }
 #log { margin-top: 12px; font: 12px/1.5 var(--mono); color: var(--text-dim); max-height: 140px; overflow: auto; }
 #secret { display: none; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9; max-width: min(720px, 92vw);
+  padding: 10px 18px; border-radius: 12px; background: rgba(26,26,46,.94); border: 1px solid var(--border);
+  font-size: 18px; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; }
+#toast.show { opacity: 1; }
+#panel .row { display: flex; gap: 6px; align-items: center; }
+#panel .row input { flex: 1; }
+#kickState { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+#kickState.on { color: var(--success); } #kickState.bad { color: var(--danger); }
 </style>
 </head>
 <body>
 <iframe id="game" title="game" allow="autoplay"></iframe>
 
+<div id="toast"></div>
 <div id="pill" title="Chat Play settings"><span class="dot" id="dot"></span><span id="pillText">Chat off</span></div>
 
 <div id="panel">
@@ -72,6 +81,11 @@ body.transparent { background: transparent; }
     <button id="saveKey">Save key</button>
     <button id="newKey">New random key</button>
   </div>
+
+  <label for="kickIn">Kick channel (read chat directly, no bot needed; replies show on screen instead of in chat)</label>
+  <div class="row"><input id="kickIn" placeholder="your Kick channel name" spellcheck="false" autocomplete="off"><button id="kickBtn" class="primary">Connect</button></div>
+  <input id="kickRoom" placeholder="chatroom ID (optional, only if the lookup is blocked)" spellcheck="false" style="margin-top:6px">
+  <div id="kickState">Kick: not connected</div>
 
   <div class="help">
     <ol>
@@ -217,6 +231,83 @@ async function answer(user, q) {
   post(move);
   return `🎮 ${name}, ${g.ok(verb === "pick" || verb === "guess" || verb === "bid" || verb === "dig" ? arg : words.join(" "))}`;
 }
+
+/* ---------- on-screen replies ---------- */
+let toastT = null;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 5000); }
+
+/* ---------- Kick chat, read-only, straight from this page ----------
+   channel name -> chatroom id (kick.com public channel lookup, CORS-open) -> Pusher socket with Kick's public
+   app key -> subscribe chatrooms.<id>.v2. Sends only pusher:subscribe and pusher:pong. No login, no token.
+   Kick has rotated the key before (a 4001 close): the key is overridable via ?kickkey= or the saved field below. */
+const KICK_API = "https://kick.com/api/v2/channels/";
+const KICK_KEY = "34bf7a0ff419a2a775b9";   // public app key used by kick.com's own web client (2026-12-06)
+const KICK_WS = k => "wss://ws-us2.pusher.com/app/" + encodeURIComponent(k) + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
+let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kRun = 0, kMsgs = 0;
+function kState(cls, text) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; if (cls === "on") setPill("on", "Kick live"); }
+async function kLookup(slug) {
+  for (const s of new Set([slug, slug.replace(/_/g, "-")])) {
+    const r = await fetch(KICK_API + encodeURIComponent(s), { credentials: "omit", cache: "no-store" });
+    if (r.status === 404) continue;
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); if (j && j.chatroom && j.chatroom.id) return String(j.chatroom.id);
+  }
+  throw new Error("channel not found");
+}
+function kClose() { kRun++; clearTimeout(kRetry); clearTimeout(kWatch); if (kws) { const w = kws; kws = null; w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch {} } }
+function kSchedule(run, why) {
+  if (!kwant || run !== kRun) return;
+  const d = Math.min(30000, 1000 * 2 ** Math.min(kTry++, 5));
+  kState("bad", why + ", reconnecting in " + Math.round(d / 1000) + "s");
+  clearTimeout(kRetry); kRetry = setTimeout(() => kOpen(run), d);
+}
+async function kOpen(run) {
+  if (!kwant || run !== kRun) return;
+  kState("", "connecting to " + kslug + "...");
+  try { if (!kroom) kroom = $("kickRoom").value.trim() || await kLookup(kslug); }
+  catch (e) { if (e.message === "channel not found") { kwant = false; $("kickBtn").textContent = "Connect"; kState("bad", "channel \"" + kslug + "\" was not found"); return; } return kSchedule(run, "lookup failed (" + e.message + ")"); }
+  if (!kwant || run !== kRun) return;
+  const key = qs.get("kickkey") || store.get("hos.kickKey") || KICK_KEY;
+  let w; try { w = new WebSocket(KICK_WS(key)); } catch (e) { return kSchedule(run, "socket error"); }
+  kws = w; let wd = 150000;
+  const bump = () => { clearTimeout(kWatch); kWatch = setTimeout(() => { if (kws === w) { w.onclose = null; try { w.close(); } catch {} kws = null; kSchedule(run, "connection went silent"); } }, wd); };
+  w.onopen = () => { bump(); w.send(JSON.stringify({ event: "pusher:subscribe", data: { auth: "", channel: "chatrooms." + kroom + ".v2" } })); };
+  w.onerror = () => {};
+  w.onclose = e => {
+    if (kws !== w) return; kws = null; clearTimeout(kWatch);
+    if (e.code === 4001) { kwant = false; $("kickBtn").textContent = "Connect"; kState("bad", "Kick changed its chat key (4001): the page needs an update"); return; }
+    kSchedule(run, "disconnected (code " + e.code + ")");
+  };
+  w.onmessage = m => {
+    bump(); let f; try { f = JSON.parse(m.data); } catch { return; }
+    if (f.event === "pusher:ping") w.send(JSON.stringify({ event: "pusher:pong", data: {} }));
+    else if (f.event === "pusher:connection_established") { try { wd = (JSON.parse(f.data).activity_timeout + 30) * 1000; } catch {} }
+    else if (f.event === "pusher_internal:subscription_succeeded") { kTry = 0; kState("on", "connected to " + kslug + " (room " + kroom + ")"); log("Kick connected: " + kslug); }
+    else if (f.event === "pusher:error") kState("bad", "Kick error " + String(f.data).slice(0, 80));
+    else kPublication(f);
+  };
+}
+function kPublication(env) {
+  if (!env || env.event !== "App\\Events\\ChatMessageEvent") return;
+  let d = env.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+  if (!d || typeof d.content !== "string") return;
+  kMsgs++;
+  const m = /^\s*!play(?:\s+(.*))?$/i.exec(d.content.replace(/\[emote:\d+:[^\]]*\]/g, " ").trim());
+  if (!m) return;
+  const user = d.sender && (d.sender.username || d.sender.slug), q = (m[1] || "").slice(0, 80);
+  answer(user, q).then(text => { log("kick !play " + q + "  ->  " + text); toast(text); });
+}
+function kConnect() {
+  const slug = $("kickIn").value.trim().toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "");
+  if (!slug) { kState("bad", "type your channel name first"); return; }
+  kClose(); kwant = true; kslug = slug; kroom = ""; kTry = 0; store.set("hos.kickChannel", slug);
+  $("kickBtn").textContent = "Disconnect"; kOpen(kRun);
+}
+function kDisconnect() { kwant = false; kClose(); store.set("hos.kickChannel", ""); $("kickBtn").textContent = "Connect"; kState("", "not connected"); }
+$("kickBtn").onclick = () => (kwant ? kDisconnect() : kConnect());
+$("kickIn").onkeydown = e => { if (e.key === "Enter") kConnect(); };
+window.__kick = { get state() { return { want: kwant, room: kroom, msgs: kMsgs, text: $("kickState").textContent }; }, handle: kPublication };
+{ const sc = qs.get("kick") || store.get("hos.kickChannel"); if (sc) { $("kickIn").value = sc; kConnect(); } }
 
 /* ---------- relay socket ---------- */
 let ws = null, on = false, ping = null;
