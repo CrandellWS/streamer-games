@@ -82,10 +82,14 @@ body.transparent { background: transparent; }
     <button id="newKey">New random key</button>
   </div>
 
-  <label for="kickIn">Kick channel (read chat directly, no bot needed; replies show on screen instead of in chat)</label>
+  <label for="kickIn">Kick channel</label>
   <div class="row"><input id="kickIn" placeholder="your Kick channel name" spellcheck="false" autocomplete="off"><button id="kickBtn" class="primary">Connect</button></div>
   <input id="kickRoom" placeholder="chatroom ID (optional, only if the lookup is blocked)" spellcheck="false" style="margin-top:6px">
   <div id="kickState">Kick: not connected</div>
+  <div class="help" id="kickHelp">
+    <b>Kick:</b> type your channel name above and click <b>Connect</b>. No bot needed. Results show on screen (an OBS browser source works too).<br>
+    Replies do <b>not</b> appear in Kick chat: viewers only see their own <code>!play</code> line, and the answer shows on screen. If you also use a chat bot with the Slot Tools command below, you can run both: each viewer command is counted once.
+  </div>
 
   <div class="help">
     <ol>
@@ -232,19 +236,43 @@ async function answer(user, q) {
   return `🎮 ${name}, ${g.ok(verb === "pick" || verb === "guess" || verb === "bid" || verb === "dig" ? arg : words.join(" "))}`;
 }
 
+let pillR = { s: "", t: "Chat off" }, pillK = null;
+function renderPill() {
+  const parts = []; if (!(pillK && pillR.t === "Chat off")) parts.push(pillR.t); if (pillK) parts.push(pillK.t);
+  $("pillText").textContent = parts.join(" · ");
+  const on = pillR.s === "on" || (pillK && pillK.s === "on"), bad = !on && ((pillK && pillK.s === "off") || pillR.s === "off");
+  $("dot").className = "dot " + (on ? "on" : bad ? "off" : "");
+}
+function setPill(state, text) { pillR = { s: state, t: text }; renderPill(); }
+
 /* ---------- on-screen replies ---------- */
 let toastT = null;
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 5000); }
 
 /* ---------- Kick chat, read-only, straight from this page ----------
    channel name -> chatroom id (kick.com public channel lookup, CORS-open) -> Pusher socket with Kick's public
-   app key -> subscribe chatrooms.<id>.v2. Sends only pusher:subscribe and pusher:pong. No login, no token.
-   Kick has rotated the key before (a 4001 close): the key is overridable via ?kickkey= or the saved field below. */
+   app key -> subscribe chatrooms.<id>.v2. Sends only pusher:subscribe, pusher:ping and pusher:pong. No login, no token.
+   KEY HAND-OFF: Kick rotates the public key now and then (close code 4001). The page reads the current key from
+   kick-key.json next to this page (fetched with a cache-buster on connect and again on 4001); the key below is only the
+   fallback. kick-key.json can also carry "disabled": true to switch the feature off. See ../tools/README.md. */
 const KICK_API = "https://kick.com/api/v2/channels/";
-const KICK_KEY = "34bf7a0ff419a2a775b9";   // public app key used by kick.com's own web client (2026-12-06)
-const KICK_WS = k => "wss://ws-us2.pusher.com/app/" + encodeURIComponent(k) + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
-let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kRun = 0, kMsgs = 0;
-function kState(cls, text) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; if (cls === "on") setPill("on", "Kick live"); }
+const KICK_FALLBACK = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };   // public key used by kick.com's own web client (2026-12-06)
+const KICK_KEY_RE = /^[a-f0-9]{16,32}$/i, KICK_CL_RE = /^[a-z0-9]{2,8}$/;
+const KICK_WS = (k, c) => "wss://ws-" + c + ".pusher.com/app/" + encodeURIComponent(k) + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
+let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kPingT = null, kRun = 0, kAtt = 0, kMsgs = 0;
+let kKey = KICK_FALLBACK.key, kCluster = KICK_FALLBACK.cluster, kKeyTried = new Set(), kKeySrc = "built-in", kOpens = 0;
+function kState(cls, text, pill) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; pillK = pill === undefined ? pillK : pill; renderPill(); }
+function kStop(text) { kwant = false; kClose(); $("kickBtn").textContent = "Connect"; kState("bad", text, { s: "off", t: "Kick stopped" }); }
+/* Current key from the site's own kick-key.json (same origin, never cached). Returns null if unreadable. */
+async function kFetchKey() {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch("kick-key.json?t=" + Date.now(), { cache: "no-store", credentials: "omit", signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json(); if (!j || typeof j !== "object") return null;
+    return { key: KICK_KEY_RE.test(j.key) ? j.key : null, cluster: KICK_CL_RE.test(j.cluster) ? j.cluster : null, disabled: j.disabled === true, note: typeof j.note === "string" ? j.note.slice(0, 120) : "" };
+  } catch { return null; } finally { clearTimeout(t); }
+}
 async function kLookup(slug) {
   for (const s of new Set([slug, slug.replace(/_/g, "-")])) {
     const r = await fetch(KICK_API + encodeURIComponent(s), { credentials: "omit", cache: "no-store" });
@@ -254,64 +282,142 @@ async function kLookup(slug) {
   }
   throw new Error("channel not found");
 }
-function kClose() { kRun++; clearTimeout(kRetry); clearTimeout(kWatch); if (kws) { const w = kws; kws = null; w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch {} } }
+function kDrop() {   // detach and close the current socket: after this nothing can reach the page from it
+  clearTimeout(kWatch); clearTimeout(kPingT);
+  if (kws) { const w = kws; kws = null; w.onopen = w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch {} }
+}
+function kClose() { kRun++; kAtt++; clearTimeout(kRetry); kDrop(); kQ.length = 0; }
 function kSchedule(run, why) {
   if (!kwant || run !== kRun) return;
+  kDrop();
   const d = Math.min(30000, 1000 * 2 ** Math.min(kTry++, 5));
-  kState("bad", why + ", reconnecting in " + Math.round(d / 1000) + "s");
+  kState("bad", why + ", reconnecting in " + Math.round(d / 1000) + "s", { s: "", t: "Kick reconnecting…" });
   clearTimeout(kRetry); kRetry = setTimeout(() => kOpen(run), d);
 }
 async function kOpen(run) {
   if (!kwant || run !== kRun) return;
-  kState("", "connecting to " + kslug + "...");
+  const att = ++kAtt; clearTimeout(kRetry); kDrop();          // exactly one attempt alive at a time
+  const live = () => kwant && run === kRun && att === kAtt;
+  kState("", "connecting to " + kslug + "...", { s: "", t: "Kick connecting…" });
   try { if (!kroom) kroom = $("kickRoom").value.trim() || await kLookup(kslug); }
-  catch (e) { if (e.message === "channel not found") { kwant = false; $("kickBtn").textContent = "Connect"; kState("bad", "channel \"" + kslug + "\" was not found"); return; } return kSchedule(run, "lookup failed (" + e.message + ")"); }
-  if (!kwant || run !== kRun) return;
-  const key = qs.get("kickkey") || store.get("hos.kickKey") || KICK_KEY;
-  let w; try { w = new WebSocket(KICK_WS(key)); } catch (e) { return kSchedule(run, "socket error"); }
-  kws = w; let wd = 150000;
-  const bump = () => { clearTimeout(kWatch); kWatch = setTimeout(() => { if (kws === w) { w.onclose = null; try { w.close(); } catch {} kws = null; kSchedule(run, "connection went silent"); } }, wd); };
-  w.onopen = () => { bump(); w.send(JSON.stringify({ event: "pusher:subscribe", data: { auth: "", channel: "chatrooms." + kroom + ".v2" } })); };
+  catch (e) { if (!live()) return; if (e.message === "channel not found") return kStop("channel \"" + kslug + "\" was not found. Check the spelling."); return kSchedule(run, (navigator.onLine === false ? "no internet" : "lookup failed (" + e.message + ")")); }
+  if (!live()) return;
+  const key = kKey, cluster = kCluster;
+  let w; try { w = new WebSocket(KICK_WS(key, cluster)); } catch (e) { return kSchedule(run, "socket error"); }
+  kws = w; kOpens++;
+  let wd = 20000, wait = 45000;   // 20 s to connect; once connected: ping after 45 s of quiet and give up if no answer in 20 s; give up after activity_timeout + 30 s of total silence
+  const bump = () => {
+    clearTimeout(kWatch); clearTimeout(kPingT);
+    kWatch = setTimeout(() => { if (kws === w) kSchedule(run, "connection went silent"); }, wd);
+    if (wd > 20000) kPingT = setTimeout(() => { try { if (kws === w && w.readyState === 1) { w.send(JSON.stringify({ event: "pusher:ping", data: {} })); clearTimeout(kWatch); kWatch = setTimeout(() => { if (kws === w) kSchedule(run, "connection went silent"); }, 20000); } } catch {} }, wait);
+  };
+  bump();
+  w.onopen = () => { if (kws === w) w.send(JSON.stringify({ event: "pusher:subscribe", data: { auth: "", channel: "chatrooms." + kroom + ".v2" } })); };
   w.onerror = () => {};
   w.onclose = e => {
-    if (kws !== w) return; kws = null; clearTimeout(kWatch);
-    if (e.code === 4001) { kwant = false; $("kickBtn").textContent = "Connect"; kState("bad", "Kick changed its chat key (4001): the page needs an update"); return; }
-    kSchedule(run, "disconnected (code " + e.code + ")");
+    if (kws !== w) return; kws = null; clearTimeout(kWatch); clearTimeout(kPingT);
+    if (e.code === 4001) return kRekey(run, key);
+    if (e.code >= 4000 && e.code < 4100) return kStop("it refused the chat connection (code " + e.code + "). The page needs an update.");
+    kSchedule(run, navigator.onLine === false ? "no internet" : "disconnected (code " + e.code + ")");
   };
   w.onmessage = m => {
-    bump(); let f; try { f = JSON.parse(m.data); } catch { return; }
-    if (f.event === "pusher:ping") w.send(JSON.stringify({ event: "pusher:pong", data: {} }));
-    else if (f.event === "pusher:connection_established") { try { wd = (JSON.parse(f.data).activity_timeout + 30) * 1000; } catch {} }
-    else if (f.event === "pusher_internal:subscription_succeeded") { kTry = 0; kState("on", "connected to " + kslug + " (room " + kroom + ")"); log("Kick connected: " + kslug); }
-    else if (f.event === "pusher:error") kState("bad", "Kick error " + String(f.data).slice(0, 80));
-    else kPublication(f);
+    if (kws !== w || typeof m.data !== "string" || m.data.length > 20000) return;
+    let f; try { f = JSON.parse(m.data); } catch { return; }
+    if (!f || typeof f.event !== "string") return;
+    if (f.event === "pusher:ping") { bump(); w.send(JSON.stringify({ event: "pusher:pong", data: {} })); }
+    else if (f.event === "pusher:pong") bump();
+    else if (f.event === "pusher:connection_established") { try { wd = (JSON.parse(f.data).activity_timeout + 30) * 1000; } catch { wd = 150000; } bump(); }
+    else if (f.event === "pusher_internal:subscription_succeeded") { kTry = 0; kKeyTried.clear(); bump(); kState("on", "connected to " + kslug + " (room " + kroom + ")", { s: "on", t: "Kick live" }); log("Kick connected: " + kslug + " (key from " + kKeySrc + ")"); }
+    else if (f.event === "pusher:error") { bump(); kState("bad", "error " + String(f.data).slice(0, 80)); }
+    else { bump(); kPublication(f); }
   };
 }
+/* Close code 4001 = Kick's key changed. Fetch the hand-off file again; try any NEW key once, otherwise stop with a clear message. */
+async function kRekey(run, usedKey) {
+  kKeyTried.add(usedKey);
+  kState("bad", "its chat key changed, fetching the new one...", { s: "", t: "Kick reconnecting…" });
+  const att = ++kAtt;
+  const j = await kFetchKey();
+  if (!kwant || run !== kRun || att !== kAtt) return;
+  if (j && j.disabled) return kStop("direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.");
+  if (j && j.key && !kKeyTried.has(j.key)) { kKey = j.key; if (j.cluster) kCluster = j.cluster; kKeySrc = "kick-key.json"; log("Kick key updated from kick-key.json"); return kOpen(run); }
+  // no new key yet: keep this page waiting and look again every 60 s (no reload needed once the site owner publishes it)
+  kState("bad", "its chat key changed (4001). Waiting for the site's new key, checking every minute...", { s: "", t: "Kick waiting for key" });
+  clearTimeout(kRetry); kRetry = setTimeout(() => kRekey(run, usedKey), 60000);
+}
+
+/* One chat line from Kick. Untrusted: only a "!play ..." line gets through, name and words are cleaned, and the games only ever
+   receive the fixed messages built by GAMES[...].act / the join call, never the raw chat text. */
+const cleanName = n => String(n || "").normalize("NFKC").replace(/[^\p{L}\p{N}_ .-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+const kQ = [], kLast = new Map(); let kPumping = false, kDropped = 0;
 function kPublication(env) {
   if (!env || env.event !== "App\\Events\\ChatMessageEvent") return;
   let d = env.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
   if (!d || typeof d.content !== "string") return;
   kMsgs++;
+  if (d.content.length > 600 || d.content.indexOf("!") < 0) return;   // cheap exit for the vast majority of chat
   const m = /^\s*!play(?:\s+(.*))?$/i.exec(d.content.replace(/\[emote:\d+:[^\]]*\]/g, " ").trim());
   if (!m) return;
-  const user = d.sender && (d.sender.username || d.sender.slug), q = (m[1] || "").slice(0, 80);
-  answer(user, q).then(text => { log("kick !play " + q + "  ->  " + text); toast(text); });
+  const rawUser = d.sender && (typeof d.sender.username === "string" ? d.sender.username : typeof d.sender.slug === "string" ? d.sender.slug : "");
+  const user = cleanName(rawUser), q = (m[1] || "").replace(/[^\p{L}\p{N} _.#:+-]/gu, "").slice(0, 80);
+  if (!user) return;
+  // flood guard: one command per viewer per 1.5 s, at most 40 waiting, anything waiting more than 15 s is stale
+  const now = Date.now(), uk = user.toLowerCase(), last = kLast.get(uk);
+  if (last && now - last < 1500) { kDropped++; return; }
+  if (kLast.size > 2000) kLast.clear();
+  kLast.set(uk, now);
+  if (kQ.length >= 40) { kDropped++; return; }
+  kQ.push({ user, q, t: now }); kPump();
 }
-function kConnect() {
+async function kPump() {
+  if (kPumping) return; kPumping = true;
+  try {
+    while (kQ.length) {
+      const it = kQ.shift(); if (Date.now() - it.t > 15000) { kDropped++; continue; }
+      const r = await run("kick", it.user, it.q);
+      if (r.dup) { log("kick !play " + it.q + "  (also came via the bot, counted once)"); continue; }
+      log("kick !play " + it.q + "  ->  " + r.text); toast(r.text);
+    }
+  } catch {} finally { kPumping = false; }
+  if (kDropped) { log("Kick: skipped " + kDropped + " rapid or excess !play lines"); kDropped = 0; }
+}
+/* Both paths feed one place: when a Kick channel is connected AND a bot calls the relay, the same viewer command
+   arriving from the other path within 10 s reuses the first answer instead of running again. With no Kick channel
+   connected this just calls answer(), exactly as before. */
+const recent = new Map();
+async function run(src, user, q) {
+  if (!kwant) return { text: await answer(user, q), dup: false };
+  const norm = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+  const k = String(user || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") + "|" + norm, now = Date.now(), e = recent.get(k);
+  if (e && e.src !== src && now - e.t < 10000) return { text: await e.p, dup: true };
+  const p = answer(user, q); recent.set(k, { t: now, src, p });
+  if (recent.size > 300) for (const [kk, v] of recent) if (now - v.t > 10000) recent.delete(kk);
+  return { text: await p, dup: false };
+}
+async function kConnect() {
   const slug = $("kickIn").value.trim().toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "");
   if (!slug) { kState("bad", "type your channel name first"); return; }
-  kClose(); kwant = true; kslug = slug; kroom = ""; kTry = 0; store.set("hos.kickChannel", slug);
-  $("kickBtn").textContent = "Disconnect"; kOpen(kRun);
+  kClose(); kwant = true; kslug = slug; kroom = ""; kTry = 0; kKeyTried.clear(); store.set("hos.kickChannel", slug);
+  $("kickBtn").textContent = "Disconnect"; const run0 = kRun, att = ++kAtt;
+  kState("", "connecting to " + slug + "...", { s: "", t: "Kick connecting…" });
+  const j = await kFetchKey();
+  if (!kwant || run0 !== kRun || att !== kAtt) return;
+  if (j && j.disabled) return kStop("direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.");
+  kKey = KICK_FALLBACK.key; kCluster = KICK_FALLBACK.cluster; kKeySrc = "built-in";
+  if (j && j.key) { kKey = j.key; kKeySrc = "kick-key.json"; if (j.cluster) kCluster = j.cluster; }
+  if (qs.get("kickkey") && KICK_KEY_RE.test(qs.get("kickkey"))) { kKey = qs.get("kickkey"); kKeySrc = "?kickkey="; }   // testing override
+  kOpen(run0);
 }
-function kDisconnect() { kwant = false; kClose(); store.set("hos.kickChannel", ""); $("kickBtn").textContent = "Connect"; kState("", "not connected"); }
+function kDisconnect() { kwant = false; kClose(); store.set("hos.kickChannel", ""); $("kickBtn").textContent = "Connect"; kState("", "not connected", null); }
 $("kickBtn").onclick = () => (kwant ? kDisconnect() : kConnect());
 $("kickIn").onkeydown = e => { if (e.key === "Enter") kConnect(); };
-window.__kick = { get state() { return { want: kwant, room: kroom, msgs: kMsgs, text: $("kickState").textContent }; }, handle: kPublication };
+addEventListener("offline", () => { if (!kwant) return; kAtt++; clearTimeout(kRetry); kDrop(); kState("bad", "no internet connection. It will reconnect by itself when the connection is back.", { s: "", t: "Kick offline" }); });
+addEventListener("online", () => { if (kwant && !kws) { kTry = 0; clearTimeout(kRetry); kOpen(kRun); } });   // network is back: don't wait out the backoff
+window.__kick = { get state() { return { want: kwant, room: kroom, msgs: kMsgs, opens: kOpens, queued: kQ.length, key: kKey, keySrc: kKeySrc, open: !!kws, text: $("kickState").textContent, pill: $("pillText").textContent }; }, handle: kPublication };
 { const sc = qs.get("kick") || store.get("hos.kickChannel"); if (sc) { $("kickIn").value = sc; kConnect(); } }
 
 /* ---------- relay socket ---------- */
 let ws = null, on = false, ping = null;
-function setPill(state, text) { $("dot").className = "dot " + state; $("pillText").textContent = text; }
 function connect() {
   if (!on) return;
   ws = new WebSocket(RELAY.replace(/^http/, "ws") + "/ws/" + key);
@@ -319,7 +425,7 @@ function connect() {
   ws.onmessage = async e => {
     if (e.data === "pong") return;
     let m; try { m = JSON.parse(e.data); } catch { return; }
-    const text = await answer(m.user, m.q);
+    const text = (await run("relay", m.user, m.q)).text;
     log(`!play ${m.q || ""}  →  ${text}`);
     try { ws.send(JSON.stringify({ id: m.id, text })); } catch {}
   };
