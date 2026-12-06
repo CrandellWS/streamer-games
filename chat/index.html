@@ -85,7 +85,17 @@ body.transparent { background: transparent; }
 </div>
 
 <script>
-const RELAY = new URLSearchParams(location.search).get("relay") || "https://blingo-relay.floral-meadow-2593.workers.dev";
+/* The relay is Bill's Worker only. ?relay= is honoured solely when it names an origin on this list (no arbitrary hosts),
+   so a link can never send the streamer's key to someone else's server. */
+const RELAY_DEFAULT = "https://blingo-relay.floral-meadow-2593.workers.dev";
+const RELAY_ALLOW = [RELAY_DEFAULT];
+const RELAY = (() => {
+  const want = new URLSearchParams(location.search).get("relay");
+  if (!want) return RELAY_DEFAULT;
+  try { const o = new URL(want).origin; if (RELAY_ALLOW.includes(o)) return o; } catch {}
+  return RELAY_DEFAULT;
+})();
+const RELAY_IGNORED = !!new URLSearchParams(location.search).get("relay") && new URLSearchParams(location.search).get("relay").replace(/\/+$/, "") !== RELAY;
 const KEY_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /* Each game: its folder, postMessage prefix, how a viewer joins, and what words it takes from chat.
@@ -137,15 +147,20 @@ const randKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b =
 const log = t => { const d = document.createElement("div"); d.textContent = new Date().toLocaleTimeString() + "  " + t; $("log").prepend(d); while ($("log").children.length > 40) $("log").lastChild.remove(); };
 
 // ?key= hands out a key ahead of time; save it and drop it from the address bar so it never shows on stream.
-let key = qs.get("key");
-if (key && KEY_RE.test(key)) {
-  store.set("hos.chatKey", key); store.set("hos.chatOn", "1");
-  qs.delete("key"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : ""));
-} else key = store.get("hos.chatKey");
+// A key in the link is NOT applied or saved here. It is held in memory, dropped from the address bar, and only
+// takes effect if the streamer clicks Accept in the banner below (see offerLinkKey).
+let key = store.get("hos.chatKey"), pendingKey = null;
+{
+  const k = qs.get("key");
+  if (k !== null) {
+    if (KEY_RE.test(k) && k !== key) pendingKey = k;
+    qs.delete("key"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : ""));
+  }
+}
 if (!key || !KEY_RE.test(key)) { key = randKey(); store.set("hos.chatKey", key); }
 
 /* ---------- game frame ---------- */
-let game = qs.get("game") in GAMES ? qs.get("game") : (store.get("hos.chatGame") in GAMES ? store.get("hos.chatGame") : "spin-wheel");
+let game = Object.hasOwn(GAMES, qs.get("game") || "") ? qs.get("game") : (Object.hasOwn(GAMES, store.get("hos.chatGame") || "") ? store.get("hos.chatGame") : "spin-wheel");
 for (const [id, g] of Object.entries(GAMES)) $("gamePick").add(new Option(g.title, id));
 function loadGame() {
   $("gamePick").value = game; store.set("hos.chatGame", game);
@@ -290,6 +305,30 @@ function useKey(k) {
 $("saveKey").onclick = () => useKey($("keyIn").value.trim());
 $("newKey").onclick = () => useKey(randKey());
 
+/* Link-supplied key / relay: show what would change and wait for a click. Nothing is saved before that. */
+function offerLinkKey() {
+  if (qs.get("admin") === "false") return;   // nobody can click on a bare OBS source: ignore the key
+  if (!pendingKey && !RELAY_IGNORED) return;
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:20;background:#22223a;border:1px solid #ff5c7a;border-radius:12px;padding:12px 14px;font-size:13px;color:#e8e8f0";
+  const msg = document.createElement("div"); bar.appendChild(msg);
+  const tail = k => "…" + k.slice(-4);
+  const lines = [];
+  if (pendingKey) lines.push("A link wants to replace your chat key (" + tail(key) + ") with a new key (" + tail(pendingKey) + ") and turn chat on. Only accept if Bill or you made this link.");
+  if (RELAY_IGNORED) lines.push("The link asked for a different relay server; that was ignored. Chat only uses " + RELAY + ".");
+  msg.textContent = lines.join(" ");
+  const done = () => bar.remove();
+  if (pendingKey) {
+    const ok = document.createElement("button"), no = document.createElement("button");
+    ok.textContent = "Accept new key"; no.textContent = "Ignore";
+    for (const b of [ok, no]) b.style.cssText = "margin:8px 8px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #2a2a4a;background:#7c5cfc;color:#fff;cursor:pointer";
+    ok.onclick = () => { const k = pendingKey; pendingKey = null; store.set("hos.chatOn", "1"); useKey(k); if (!on) setOn(true); done(); };
+    no.onclick = () => { pendingKey = null; done(); };
+    bar.append(ok, no);
+  } else { const x = document.createElement("button"); x.textContent = "OK"; x.style.cssText = "margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid #2a2a4a;background:#22223a;color:#fff;cursor:pointer"; x.onclick = done; bar.appendChild(x); }
+  document.body.appendChild(bar);
+}
+offerLinkKey();
 if (store.get("hos.chatOn")) setOn(true);
 </script>
 </body>
