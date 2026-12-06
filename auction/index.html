@@ -1699,6 +1699,7 @@ function hosName(s, n) { return Array.from(String(s == null ? '' : s)).slice(0, 
   // ═══════════════════════════════════════════════
   function saveState() {
     try {
+      localStorage.setItem('auction_bidders_fmt', '2');   // 2 = names stored raw (older saves hold HTML-escaped names)
       localStorage.setItem('auction_bidders', JSON.stringify(
         S.bidders.map(b => ({ name: b.name, balance: b.balance, startBalance: b.startBalance }))
       ));
@@ -1710,9 +1711,12 @@ function hosName(s, n) { return Array.from(String(s == null ? '' : s)).slice(0, 
       const raw = localStorage.getItem('auction_bidders');
       if (raw) {
         const arr = JSON.parse(raw);
+        const legacy = localStorage.getItem('auction_bidders_fmt') !== '2';
+        const unesc = t => String(t).replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[k]);   // once, only for old saves
         arr.forEach(b => {
-          if (b.name) S.bidders.push({ name: b.name, balance: b.balance || 1000, startBalance: b.startBalance || b.balance || 1000 });
+          if (b.name) S.bidders.push({ name: hosName(legacy ? unesc(b.name) : b.name, 32), balance: b.balance || 1000, startBalance: b.startBalance || b.balance || 1000 });
         });
+        if (legacy) saveState();   // write back raw names with the format marker, so this runs once
       }
     } catch(e) {}
   }
