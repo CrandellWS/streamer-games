@@ -169,23 +169,46 @@ function askNames() {
   return new Promise(resolve => {
     const t = setTimeout(() => { removeEventListener("message", on); resolve(null); }, 700);
     function on(e) {
-      if (e.source !== $("game").contentWindow || !e.data || e.data.type !== g.p + ":names") return;
+      if (e.source !== $("game").contentWindow || e.origin !== location.origin || !e.data || e.data.type !== g.p + ":names") return;
       clearTimeout(t); removeEventListener("message", on);
       const d = e.data;
-      resolve(Array.isArray(d.names) ? d.names : [...(d.heads || []), ...(d.tails || [])]);
+      const raw = Array.isArray(d.names) ? d.names : [...(Array.isArray(d.heads) ? d.heads : []), ...(Array.isArray(d.tails) ? d.tails : [])];
+      resolve(raw.slice(0, 1000).filter(n => typeof n === "string" || typeof n === "number").map(n => say(n).slice(0, 40)));
     }
     addEventListener("message", on);
-    $("game").contentWindow.postMessage({ type: g.p + ":names" }, "*");
+    $("game").contentWindow.postMessage({ type: g.p + ":names" }, location.origin);
   });
 }
-const post = msg => $("game").contentWindow.postMessage(msg, "*");
+/* Page -> game messages: only the command shapes the games understand go through. Names are plain text (the games
+   escape at their own sinks); every other field must match a strict pattern. Anything else is dropped and logged. */
+const SHAPE = {
+  name:   v => typeof v === "string" && v.length > 0 && Array.from(v).length <= 24,
+  choice: v => /^(rock|paper|scissors|[A-D])$/.test(v),
+  coord:  v => /^[A-J]\d{1,2}$/.test(v),
+  amount: v => Number.isSafeInteger(v) && v >= 0 && v <= 1e9,
+  number: v => Number.isSafeInteger(v),
+  side:   v => v === "heads" || v === "tails",
+  word:   v => /^[a-z]{2,30}$/.test(v),
+};
+function validMsg(msg) {
+  if (!msg || typeof msg !== "object" || Array.isArray(msg)) return false;
+  if (typeof msg.type !== "string" || !/^[a-z]+:[a-z]+$/.test(msg.type) || msg.type.split(":")[0] !== GAMES[game].p) return false;
+  return Object.keys(msg).every(k => k === "type" || (SHAPE[k] && SHAPE[k](msg[k])));
+}
+const post = msg => {
+  if (!validMsg(msg)) { log("blocked a malformed game command"); return false; }
+  $("game").contentWindow.postMessage(msg, location.origin);   // the games are same-origin folders
+  return true;
+};
+/* Text that goes back to chat (a bot will say it): plain text only, no control or direction-override characters. */
+const say = v => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- chat command -> game ---------- */
 async function answer(user, q) {
   const g = GAMES[game];
-  const name = String(user || "").trim().slice(0, 24);
-  const words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const name = Array.from(say(user)).slice(0, 24).join("").trim();
+  const words = say(q).slice(0, 200).toLowerCase().split(/\s+/).filter(Boolean);
   const verb = words[0] || "join", arg = words.slice(1).join(" ");
 
   if (verb === "count" || verb === "list") {
@@ -203,7 +226,7 @@ async function answer(user, q) {
     if (!g.join) return `🎮 ${g.title}: ${g.help.replace(/<[^>]+>/g, "")}`;
     const before = await askNames();
     if (before && before.some(n => String(n).toLowerCase() === name.toLowerCase())) return `🎮 ${name}, you're already in`;
-    post({ type: `${g.p}:${g.join}`, name });
+    if (!post({ type: `${g.p}:${g.join}`, name })) return "🎮 Couldn't use that name";
     await sleep(150);
     const after = await askNames();
     if (!after) return `🎮 ${name} you're in!`;
@@ -214,7 +237,7 @@ async function answer(user, q) {
   // Anything else is this game's chat move: "!play rock", "!play 42", "!play B4", "!play A"...
   const move = g.act && g.act(name, verb === "pick" || verb === "guess" || verb === "bid" || verb === "dig" ? arg : words.join(" "));
   if (!move) return `🎮 ${g.title}: ${g.help.replace(/<[^>]+>/g, "")}`;
-  post(move);
+  if (!post(move)) return `🎮 ${g.title}: ${g.help.replace(/<[^>]+>/g, "")}`;
   return `🎮 ${name}, ${g.ok(verb === "pick" || verb === "guess" || verb === "bid" || verb === "dig" ? arg : words.join(" "))}`;
 }
 
@@ -228,7 +251,8 @@ function connect() {
   ws.onmessage = async e => {
     if (e.data === "pong") return;
     let m; try { m = JSON.parse(e.data); } catch { return; }
-    const text = await answer(m.user, m.q);
+    if (!m || typeof m !== "object" || typeof m.id !== "string" || m.id.length > 100) return;
+    const text = await answer(typeof m.user === "string" ? m.user : "", typeof m.q === "string" ? m.q : "");
     log(`!play ${m.q || ""}  →  ${text}`);
     try { ws.send(JSON.stringify({ id: m.id, text })); } catch {}
   };

@@ -997,6 +997,25 @@ h1, .game-title, .panel-title, .app-title {
 </div><!-- /app -->
 
 <script>
+/* Viewer-text safety (identical snippet in every game).
+   hosEsc: HTML-escape for the few places that still build markup (also escapes quotes, so it is safe in attributes).
+   hosName: cap a displayed name by characters, not bytes.
+   Gate: runs before the game's own message listener and drops any message that did not come from this page's
+   parent frame (or itself), is not a plain {type:"auction:..."} object, or carries a name/names value of the wrong shape. */
+function hosEsc(s) { return String(s).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function hosName(s, n) { return Array.from(String(s == null ? '' : s)).slice(0, n || 32).join('').trim(); }
+(function () {
+  var PREFIX = 'auction:';
+  window.addEventListener('message', function (e) {
+    var d = e.data, ok = e.source === window.parent || e.source === window;
+    if (ok) ok = !!d && typeof d === 'object' && !Array.isArray(d) && typeof d.type === 'string' && d.type.length < 40 && d.type.indexOf(PREFIX) === 0;
+    if (ok) for (var k of ['name', 'winner']) { if (d[k] != null && ((typeof d[k] !== 'string' && typeof d[k] !== 'number') || String(d[k]).length > 200)) ok = false; }
+    if (ok && d.names != null) ok = Array.isArray(d.names) && d.names.length <= 1000 && d.names.every(function (n) { return (typeof n === 'string' || typeof n === 'number' || (n && typeof n === 'object' && typeof n.name === 'string' && n.name.length <= 200)) && String(typeof n === 'object' ? n.name : n).length <= 200; });
+    if (!ok) e.stopImmediatePropagation();
+  });
+})();
+</script>
+<script>
 (function() {
   'use strict';
 
@@ -1040,7 +1059,7 @@ h1, .game-title, .panel-title, .app-title {
     const startBal = parseInt(p.get('balance') || '1000', 10);
     if (names) {
       names.split(',').forEach(n => {
-        const name = esc(n.trim());
+        const name = hosName(n, 32);
         if (name) addBidder(name, startBal);
       });
     }
@@ -1095,14 +1114,7 @@ h1, .game-title, .panel-title, .app-title {
   // ═══════════════════════════════════════════════
   //  UTILS
   // ═══════════════════════════════════════════════
-  function esc(s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  function esc(s) { return hosEsc(s); }
 
   function fmt(n) {
     return Number(n).toLocaleString();
@@ -1127,7 +1139,7 @@ h1, .game-title, .panel-title, .app-title {
   //  BIDDER MANAGEMENT
   // ═══════════════════════════════════════════════
   function addBidder(name, balance) {
-    const safeName = esc(name);
+    const safeName = hosName(name, 32);   // plain text; escaped only where markup is built
     if (!safeName) return;
     if (S.bidders.find(b => b.name === safeName)) {
       statusMsg(`${safeName} is already in the list`);
@@ -1167,9 +1179,9 @@ h1, .game-title, .panel-title, .app-title {
       row.style.animation = 'cardFlipIn 0.4s cubic-bezier(0.22, 1.2, 0.36, 1) both';
       row.style.animationDelay = (i * 0.07) + 's';
       row.innerHTML = `
-        <span class="bidder-name">${b.name}</span>
+        <span class="bidder-name">${esc(b.name)}</span>
         <span class="bidder-bal">🪙${fmt(b.balance)}</span>
-        <button class="btn btn-sm btn-danger" data-remove="${b.name}" title="Remove">✕</button>
+        <button class="btn btn-sm btn-danger" data-remove="${esc(b.name)}" title="Remove">✕</button>
       `;
       DOM.bidderList.appendChild(row);
     });
@@ -1190,7 +1202,7 @@ h1, .game-title, .panel-title, .app-title {
       if (b.balance <= curBid) row.classList.add('cannot-afford');
       if (S.auction && S.auction.leader === b.name) row.classList.add('leader');
       row.innerHTML = `
-        <span class="bal-name">${b.name}</span>
+        <span class="bal-name">${esc(b.name)}</span>
         <span class="bal-amt">${fmt(b.balance)}</span>
       `;
       DOM.balancesList.appendChild(row);
@@ -1212,8 +1224,8 @@ h1, .game-title, .panel-title, .app-title {
     const inc   = Math.max(1, isNaN(minInc) ? 10 : Number(minInc));
 
     S.auction = {
-      item: esc(itemName || 'Mystery Item'),
-      emoji: emoji || '💎',
+      item: hosName(itemName || 'Mystery Item', 60) || 'Mystery Item',
+      emoji: hosName(emoji || '💎', 8) || '💎',
       startBid: start,
       minInc: inc,
       currentBid: start,
@@ -1316,7 +1328,7 @@ h1, .game-title, .panel-title, .app-title {
 
   function placeBid(name, amount) {
     if (!S.auction) return { ok: false, reason: 'No auction active' };
-    const safeName = esc(name);
+    const safeName = hosName(name, 32);
     const bidder = S.bidders.find(b => b.name === safeName);
     if (!bidder) return { ok: false, reason: 'Bidder not found' };
 
@@ -1358,7 +1370,7 @@ h1, .game-title, .panel-title, .app-title {
     el.className = 'bid-entry new-bid' + (isTop ? ' top-bid' : '');
     el.innerHTML = `
       <span class="be-coin">🪙</span>
-      <span class="be-name">${name}</span>
+      <span class="be-name">${esc(name)}</span>
       <span class="be-amount">${fmt(amount)}</span>
     `;
     DOM.bidHistory.prepend(el);
@@ -1446,8 +1458,8 @@ h1, .game-title, .panel-title, .app-title {
 
     // Show gavel overlay
     DOM.soldDetail.innerHTML = leader
-      ? `${emoji} <strong>${item}</strong> sold to <strong>${leader}</strong> for <strong>${fmt(currentBid)} coins</strong>`
-      : `${emoji} <strong>${item}</strong> — No bids received`;
+      ? `${esc(emoji)} <strong>${esc(item)}</strong> sold to <strong>${esc(leader)}</strong> for <strong>${fmt(currentBid)} coins</strong>`
+      : `${esc(emoji)} <strong>${esc(item)}</strong> — No bids received`;
 
     DOM.gavelOverlay.classList.remove('show');
     void DOM.gavelOverlay.offsetWidth;

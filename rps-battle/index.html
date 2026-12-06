@@ -1316,6 +1316,25 @@ h1, .game-title, .panel-title, .app-title {
 <button id="admin-toggle" title="Toggle admin panel (G)" aria-label="Toggle admin panel">⚙</button>
 
 <script>
+/* Viewer-text safety (identical snippet in every game).
+   hosEsc: HTML-escape for the few places that still build markup (also escapes quotes, so it is safe in attributes).
+   hosName: cap a displayed name by characters, not bytes.
+   Gate: runs before the game's own message listener and drops any message that did not come from this page's
+   parent frame (or itself), is not a plain {type:"rps:..."} object, or carries a name/names value of the wrong shape. */
+function hosEsc(s) { return String(s).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function hosName(s, n) { return Array.from(String(s == null ? '' : s)).slice(0, n || 32).join('').trim(); }
+(function () {
+  var PREFIX = 'rps:';
+  window.addEventListener('message', function (e) {
+    var d = e.data, ok = e.source === window.parent || e.source === window;
+    if (ok) ok = !!d && typeof d === 'object' && !Array.isArray(d) && typeof d.type === 'string' && d.type.length < 40 && d.type.indexOf(PREFIX) === 0;
+    if (ok) for (var k of ['name', 'winner']) { if (d[k] != null && ((typeof d[k] !== 'string' && typeof d[k] !== 'number') || String(d[k]).length > 200)) ok = false; }
+    if (ok && d.names != null) ok = Array.isArray(d.names) && d.names.length <= 1000 && d.names.every(function (n) { return (typeof n === 'string' || typeof n === 'number' || (n && typeof n === 'object' && typeof n.name === 'string' && n.name.length <= 200)) && String(typeof n === 'object' ? n.name : n).length <= 200; });
+    if (!ok) e.stopImmediatePropagation();
+  });
+})();
+</script>
+<script>
 (function() {
   'use strict';
 
@@ -1326,11 +1345,7 @@ h1, .game-title, .panel-title, .app-title {
   const BEATS = { rock: 'scissors', scissors: 'paper', paper: 'rock' };
   const CHOICES = ['rock', 'paper', 'scissors'];
 
-  function escapeHtml(str) {
-    const d = document.createElement('div');
-    d.appendChild(document.createTextNode(String(str)));
-    return d.innerHTML;
-  }
+  function escapeHtml(str) { return hosEsc(str); }
 
   function getWinner(p1, p1choice, p2, p2choice) {
     if (p1choice === p2choice) return null;
@@ -1552,7 +1567,7 @@ h1, .game-title, .panel-title, .app-title {
   // PLAYER MANAGEMENT
   // ═══════════════════════════════════════════════
   function addPlayer(name) {
-    const clean = name.trim().slice(0, 32);
+    const clean = hosName(name, 32);
     if (!clean || players.includes(clean)) return false;
     if (tournament && tournament.phase !== 'idle') return false;
     players.push(clean);

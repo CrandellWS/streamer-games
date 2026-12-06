@@ -55,7 +55,9 @@ const frame = document.getElementById('wheel-frame');
 
 function log(msg, cls = 'info') {
   const time = new Date().toLocaleTimeString();
-  logEl.innerHTML += `<span class="${cls}">[${time}] ${msg}</span>\n`;
+  const span = document.createElement('span');   // msg can carry names echoed by the game: text only
+  span.className = cls; span.textContent = `[${time}] ${msg}`;
+  logEl.appendChild(span); logEl.appendChild(document.createTextNode('\n'));
   logEl.scrollTop = logEl.scrollHeight;
 }
 

@@ -138,7 +138,9 @@ let shuffle = false;
 let shuffleOrder = [];
 
 function trackUrl(t) { return t.directUrl || (CDN + t.id + '.mp3'); }
-function trackLabel(t) { return t.directUrl ? t.directUrl.replace(/^https?:\/\//, '').split('?')[0] : t.id; }
+const escH = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');   // pasted playlist text is data, not markup
+function rawLabel(t) { return t.directUrl ? t.directUrl.replace(/^https?:\/\//, '').split('?')[0] : t.id; }
+function trackLabel(t) { return escH(rawLabel(t)); }
 function fmtTime(s) { if (!s || isNaN(s)) return '0:00'; const m = Math.floor(s/60); return m + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
 
 // --- Input ---
@@ -151,7 +153,7 @@ ta.addEventListener('drop', e => {
   const file = e.dataTransfer.files[0];
   if (file && (file.name.endsWith('.m3u') || file.name.endsWith('.m3u8'))) {
     const r = new FileReader();
-    r.onload = () => { let n=0; r.result.split('\n').forEach(l => { if(addLine(l)==='ok') n++; }); msg(`<span class="ok">Imported ${n} tracks from ${file.name}</span>`); render(); };
+    r.onload = () => { let n=0; r.result.split('\n').forEach(l => { if(addLine(l)==='ok') n++; }); msg(`<span class="ok">Imported ${n} tracks from ${escH(file.name)}</span>`); render(); };
     r.readAsText(file);
   }
 });
@@ -182,7 +184,7 @@ function addFromInput() {
 function importM3U(input) {
   const file = input.files[0]; if (!file) return;
   const r = new FileReader();
-  r.onload = () => { let n=0; r.result.split('\n').forEach(l => { if(addLine(l)==='ok') n++; }); msg(`<span class="ok">Imported ${n} tracks from ${file.name}</span>`); render(); };
+  r.onload = () => { let n=0; r.result.split('\n').forEach(l => { if(addLine(l)==='ok') n++; }); msg(`<span class="ok">Imported ${n} tracks from ${escH(file.name)}</span>`); render(); };
   r.readAsText(file); input.value = '';
 }
 
@@ -256,7 +258,7 @@ function playTrack(i) {
   audio.volume = document.getElementById('vol').value / 100;
   playIdx = i;
   document.getElementById('playBtn').innerHTML = '&#9646;&#9646;';
-  document.getElementById('playerTrack').textContent = `Track ${i+1} — ${trackLabel(tracks[i])}`;
+  document.getElementById('playerTrack').textContent = `Track ${i+1} — ${rawLabel(tracks[i])}`;
   audio.ontimeupdate = updateProgress;
   audio.onended = () => nextTrack();
   audio.play().catch(() => { msg('<span class="error">Playback failed</span>'); stopAudio(); });

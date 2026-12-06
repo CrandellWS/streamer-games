@@ -993,6 +993,25 @@ h1, .game-title, .panel-title, .app-title {
 </div><!-- /app -->
 
 <script>
+/* Viewer-text safety (identical snippet in every game).
+   hosEsc: HTML-escape for the few places that still build markup (also escapes quotes, so it is safe in attributes).
+   hosName: cap a displayed name by characters, not bytes.
+   Gate: runs before the game's own message listener and drops any message that did not come from this page's
+   parent frame (or itself), is not a plain {type:"guess:..."} object, or carries a name/names value of the wrong shape. */
+function hosEsc(s) { return String(s).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function hosName(s, n) { return Array.from(String(s == null ? '' : s)).slice(0, n || 32).join('').trim(); }
+(function () {
+  var PREFIX = 'guess:';
+  window.addEventListener('message', function (e) {
+    var d = e.data, ok = e.source === window.parent || e.source === window;
+    if (ok) ok = !!d && typeof d === 'object' && !Array.isArray(d) && typeof d.type === 'string' && d.type.length < 40 && d.type.indexOf(PREFIX) === 0;
+    if (ok) for (var k of ['name', 'winner']) { if (d[k] != null && ((typeof d[k] !== 'string' && typeof d[k] !== 'number') || String(d[k]).length > 200)) ok = false; }
+    if (ok && d.names != null) ok = Array.isArray(d.names) && d.names.length <= 1000 && d.names.every(function (n) { return (typeof n === 'string' || typeof n === 'number' || (n && typeof n === 'object' && typeof n.name === 'string' && n.name.length <= 200)) && String(typeof n === 'object' ? n.name : n).length <= 200; });
+    if (!ok) e.stopImmediatePropagation();
+  });
+})();
+</script>
+<script>
 (function() {
 'use strict';
 
@@ -1172,13 +1191,7 @@ function getHeatPct(dist) {
 /* ═══════════════════════════════════════════════
    CORE GAME LOGIC
    ═══════════════════════════════════════════════ */
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;');
-}
+function escapeHtml(s) { return hosEsc(s); }
 
 function logEvent(msg, cls) {
   const el = document.createElement('span');
@@ -1245,13 +1258,15 @@ function updateStatusBadge() {
 }
 
 function submitGuess(name, number) {
+  name = hosName(name, 32);
+  if (!name) return { error: 'no_name' };
   if (!state.secret) {
     logEvent('No active game', 'log-err');
     return { error: 'no_game' };
   }
   const n = parseInt(number);
   if (isNaN(n) || n < state.min || n > state.max) {
-    logEvent('Invalid guess from '+escapeHtml(name)+': '+escapeHtml(String(number)), 'log-err');
+    logEvent('Invalid guess from '+name+': '+String(number).slice(0, 20), 'log-err');
     return { error: 'invalid_range' };
   }
   if (!state.accepting) {
@@ -1279,10 +1294,10 @@ function submitGuess(name, number) {
     state.accepting = false;
     closeGuesses();
     setTimeout(() => revealAnswer(true), 400);
-    logEvent('EXACT MATCH: ' + escapeHtml(name) + ' guessed ' + n + '!', 'log-win');
+    logEvent('EXACT MATCH: ' + name + ' guessed ' + n + '!', 'log-win');
     emit({ type: 'guess:winner', winner: name, guess: n, answer: state.secret });
   } else {
-    logEvent('Guess: ' + escapeHtml(name) + ' → ' + n + ' (dist: '+dist+')', 'log-guess');
+    logEvent('Guess: ' + name + ' → ' + n + ' (dist: '+dist+')', 'log-guess');
   }
 
   renderHistory();
@@ -1327,12 +1342,12 @@ function revealAnswer(isWinner) {
 
   if (state.winner) {
     setTimeout(() => {
-      winnerNameTxt.textContent = escapeHtml(state.winner.name);
+      winnerNameTxt.textContent = state.winner.name;
       winnerDetail.textContent  = 'Guessed ' + state.winner.number + ' — ' + (state.winner.dist === 0 ? 'Exact match!' : 'Closest guess!');
       winnerBanner.classList.add('show', 'winner-pulse');
       playJackpot();
       spawnConfetti();
-      logEvent('Winner: '+escapeHtml(state.winner.name)+' with '+state.winner.number, 'log-win');
+      logEvent('Winner: '+state.winner.name+' with '+state.winner.number, 'log-win');
       emit({ type: 'guess:winner', winner: state.winner.name, guess: state.winner.number, answer: state.secret });
     }, state.winner.dist === 0 ? 100 : 800);
   }
