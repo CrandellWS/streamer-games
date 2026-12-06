@@ -263,6 +263,7 @@ const KICK_WS = (k, c) => "wss://ws-" + c + ".pusher.com/app/" + encodeURICompon
 let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kPingT = null, kRun = 0, kAtt = 0, kMsgs = 0;
 let kKey = KICK_FALLBACK.key, kCluster = KICK_FALLBACK.cluster, kKeyTried = new Set(), kKeySrc = "built-in", kOpens = 0;
 function kState(cls, text, pill) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; pillK = pill === undefined ? pillK : pill; renderPill(); }
+const kOffText = j => "direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.";
 function kStop(text) { kwant = false; kClose(); $("kickBtn").textContent = "Connect"; kState("bad", text, { s: "off", t: "Kick stopped" }); }
 /* Current key from the site's own kick-key.json (same origin, never cached). Returns null if unreadable. */
 async function kFetchKey() {
@@ -300,6 +301,9 @@ async function kOpen(run) {
   const att = ++kAtt; clearTimeout(kRetry); kDrop();          // exactly one attempt alive at a time
   const live = () => kwant && run === kRun && att === kAtt;
   kState("", "connecting to " + kslug + "...", { s: "", t: "Kick connecting…" });
+  { const j = await kFetchKey(); if (!live()) return;            // every (re)connect re-reads the hand-off file: kill switch and newest key
+    if (j && j.disabled) return kStop(kOffText(j));
+    if (j && j.key && kKeySrc !== "?kickkey=") { kKey = j.key; if (j.cluster) kCluster = j.cluster; kKeySrc = "kick-key.json"; } }
   try { if (!kroom) kroom = $("kickRoom").value.trim() || await kLookup(kslug); }
   catch (e) { if (!live()) return; if (e.message === "channel not found") return kStop("channel \"" + kslug + "\" was not found. Check the spelling."); return kSchedule(run, (navigator.onLine === false ? "no internet" : "lookup failed (" + e.message + ")")); }
   if (!live()) return;
@@ -340,7 +344,7 @@ async function kRekey(run, usedKey) {
   const att = ++kAtt;
   const j = await kFetchKey();
   if (!kwant || run !== kRun || att !== kAtt) return;
-  if (j && j.disabled) return kStop("direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.");
+  if (j && j.disabled) return kStop(kOffText(j));
   if (j && j.key && !kKeyTried.has(j.key)) { kKey = j.key; if (j.cluster) kCluster = j.cluster; kKeySrc = "kick-key.json"; log("Kick key updated from kick-key.json"); return kOpen(run); }
   // no new key yet: keep this page waiting and look again every 60 s (no reload needed once the site owner publishes it)
   kState("bad", "its chat key changed (4001). Waiting for the site's new key, checking every minute...", { s: "", t: "Kick waiting for key" });
@@ -408,7 +412,7 @@ async function kConnect() {
   kState("", "connecting to " + slug + "...", { s: "", t: "Kick connecting…" });
   const j = await kFetchKey();
   if (!kwant || run0 !== kRun || att !== kAtt) return;
-  if (j && j.disabled) return kStop("direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.");
+  if (j && j.disabled) return kStop(kOffText(j));
   kKey = KICK_FALLBACK.key; kCluster = KICK_FALLBACK.cluster; kKeySrc = "built-in";
   if (j && j.key) { kKey = j.key; kKeySrc = "kick-key.json"; if (j.cluster) kCluster = j.cluster; }
   if (qs.get("kickkey") && KICK_KEY_RE.test(qs.get("kickkey"))) { kKey = qs.get("kickkey"); kKeySrc = "?kickkey="; }   // testing override
