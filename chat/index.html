@@ -87,6 +87,7 @@ body.transparent { background: transparent; }
 <script>
 /* The relay is Bill's Worker only. ?relay= is honoured solely when it names an origin on this list (no arbitrary hosts),
    so a link can never send the streamer's key to someone else's server. */
+const FILE_PAGE = location.protocol === "file:";   // Chrome reports the origin as "file://" here, frames as "null"
 const RELAY_DEFAULT = "https://blingo-relay.floral-meadow-2593.workers.dev";
 const RELAY_ALLOW = [RELAY_DEFAULT];
 const RELAY = (() => {
@@ -165,7 +166,7 @@ for (const [id, g] of Object.entries(GAMES)) $("gamePick").add(new Option(g.titl
 function loadGame() {
   $("gamePick").value = game; store.set("hos.chatGame", game);
   const pass = new URLSearchParams(qs); pass.delete("game"); pass.delete("relay");   // admin/bg/theme/names flow through
-  $("game").src = "../" + game + "/" + (pass.toString() ? "?" + pass : "");
+  $("game").src = "../" + game + "/" + (FILE_PAGE ? "index.html" : "") + (pass.toString() ? "?" + pass : "");
   $("gameHelp").innerHTML = "Chat: " + GAMES[game].help + ". Also <code>!play count</code>.";
   document.title = GAMES[game].title + " · Chat Play";
 }
@@ -198,7 +199,6 @@ function askNames() {
    escape at their own sinks); every other field must match a strict pattern. Anything else is dropped and logged. */
 /* Target origin for the game frame. A page opened from file:// has the opaque origin "null", which is not a valid
    target, so there we rely on the frame being our own fixed iframe (every inbound message is also checked by e.source). */
-const FILE_PAGE = location.protocol === "file:";   // Chrome reports the origin as "file://" here, frames as "null"
 const TO = FILE_PAGE ? "*" : location.origin;
 const SHAPE = {
   name:   v => typeof v === "string" && v.length > 0 && Array.from(v).length <= 24,
