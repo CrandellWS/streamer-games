@@ -184,7 +184,7 @@ function askNames() {
   return new Promise(resolve => {
     const t = setTimeout(() => { removeEventListener("message", on); resolve(null); }, 700);
     function on(e) {
-      if (e.source !== $("game").contentWindow || (location.origin !== "null" && e.origin !== location.origin) || !e.data || e.data.type !== g.p + ":names") return;
+      if (e.source !== $("game").contentWindow || (!FILE_PAGE && e.origin !== location.origin) || !e.data || e.data.type !== g.p + ":names") return;
       clearTimeout(t); removeEventListener("message", on);
       const d = e.data;
       const raw = Array.isArray(d.names) ? d.names : [...(Array.isArray(d.heads) ? d.heads : []), ...(Array.isArray(d.tails) ? d.tails : [])];
@@ -198,7 +198,8 @@ function askNames() {
    escape at their own sinks); every other field must match a strict pattern. Anything else is dropped and logged. */
 /* Target origin for the game frame. A page opened from file:// has the opaque origin "null", which is not a valid
    target, so there we rely on the frame being our own fixed iframe (every inbound message is also checked by e.source). */
-const TO = location.origin === "null" ? "*" : location.origin;
+const FILE_PAGE = location.protocol === "file:";   // Chrome reports the origin as "file://" here, frames as "null"
+const TO = FILE_PAGE ? "*" : location.origin;
 const SHAPE = {
   name:   v => typeof v === "string" && v.length > 0 && Array.from(v).length <= 24,
   choice: v => /^(rock|paper|scissors|[A-D])$/.test(v),
