@@ -86,6 +86,7 @@ body.transparent { background: transparent; }
   <div class="row"><input id="kickIn" placeholder="your Kick channel name" spellcheck="false" autocomplete="off"><button id="kickBtn" class="primary">Connect</button></div>
   <input id="kickRoom" placeholder="chatroom ID (optional, only if the lookup is blocked)" spellcheck="false" style="margin-top:6px">
   <div id="kickState">Kick: not connected</div>
+  <div id="kickSkip" style="font-size:12px;color:var(--gold);margin-top:4px"></div>
   <div class="help" id="kickHelp">
     <b>Kick:</b> type your channel name above and click <b>Connect</b>. No bot needed. Results show on screen (an OBS browser source works too).<br>
     Replies do <b>not</b> appear in Kick chat: viewers only see their own <code>!play</code> line, and the answer shows on screen. If you also use a chat bot with the Slot Tools command below, you can run both: each viewer command is counted once.
@@ -286,7 +287,7 @@ function kDrop() {   // detach and close the current socket: after this nothing 
   clearTimeout(kWatch); clearTimeout(kPingT);
   if (kws) { const w = kws; kws = null; w.onopen = w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch {} }
 }
-function kClose() { kRun++; kAtt++; clearTimeout(kRetry); kDrop(); kQ.length = 0; }
+function kClose() { kRun++; kAtt++; clearTimeout(kRetry); kDrop(); kQ.length = 0; kSkipped = kSkipShown = 0; $("kickSkip").textContent = ""; }
 function kSchedule(run, why) {
   if (!kwant || run !== kRun) return;
   kDrop();
@@ -349,7 +350,8 @@ async function kRekey(run, usedKey) {
 /* One chat line from Kick. Untrusted: only a "!play ..." line gets through, name and words are cleaned, and the games only ever
    receive the fixed messages built by GAMES[...].act / the join call, never the raw chat text. */
 const cleanName = n => String(n || "").normalize("NFKC").replace(/[^\p{L}\p{N}_ .-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
-const kQ = [], kLast = new Map(); let kPumping = false, kDropped = 0;
+const kQ = [], kLast = new Map(); let kWorkers = 0, kSkipped = 0, kSkipShown = 0;
+const K_QMAX = 2000, K_WORKERS = 32;   // bounded queue; up to 32 commands in flight so a round-start burst drains in seconds
 function kPublication(env) {
   if (!env || env.event !== "App\\Events\\ChatMessageEvent") return;
   let d = env.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
@@ -361,25 +363,29 @@ function kPublication(env) {
   const rawUser = d.sender && (typeof d.sender.username === "string" ? d.sender.username : typeof d.sender.slug === "string" ? d.sender.slug : "");
   const user = cleanName(rawUser), q = (m[1] || "").replace(/[^\p{L}\p{N} _.#:+-]/gu, "").slice(0, 80);
   if (!user) return;
-  // flood guard: one command per viewer per 1.5 s, at most 40 waiting, anything waiting more than 15 s is stale
+  // flood guard: one command per viewer per 1.5 s (repeat spam, not counted as skipped). Everything else is queued
+  // oldest first; only past K_QMAX waiting lines is a new line dropped, and then the skipped count is shown on screen.
   const now = Date.now(), uk = user.toLowerCase(), last = kLast.get(uk);
-  if (last && now - last < 1500) { kDropped++; return; }
-  if (kLast.size > 2000) kLast.clear();
+  if (last && now - last < 1500) return;
+  if (kLast.size > 5000) kLast.clear();
   kLast.set(uk, now);
-  if (kQ.length >= 40) { kDropped++; return; }
-  kQ.push({ user, q, t: now }); kPump();
+  if (kQ.length >= K_QMAX) { kSkipped++; kShowSkipped(); return; }
+  kQ.push({ user, q }); kPump();
 }
-async function kPump() {
-  if (kPumping) return; kPumping = true;
+function kShowSkipped() {
+  $("kickSkip").textContent = "Skipped " + kSkipped + " !play line" + (kSkipped === 1 ? "" : "s") + " (too many at once)";
+  if (kSkipped - kSkipShown >= 1) { kSkipShown = kSkipped; toast("🎮 " + kSkipped + " !play lines skipped, too many at once"); }
+}
+function kPump() { while (kWorkers < K_WORKERS && kQ.length) kWorkers++, kWork(); }
+async function kWork() {
   try {
     while (kQ.length) {
-      const it = kQ.shift(); if (Date.now() - it.t > 15000) { kDropped++; continue; }
+      const it = kQ.shift();
       const r = await run("kick", it.user, it.q);
       if (r.dup) { log("kick !play " + it.q + "  (also came via the bot, counted once)"); continue; }
       log("kick !play " + it.q + "  ->  " + r.text); toast(r.text);
     }
-  } catch {} finally { kPumping = false; }
-  if (kDropped) { log("Kick: skipped " + kDropped + " rapid or excess !play lines"); kDropped = 0; }
+  } catch {} finally { kWorkers--; }
 }
 /* Both paths feed one place: when a Kick channel is connected AND a bot calls the relay, the same viewer command
    arriving from the other path within 10 s reuses the first answer instead of running again. With no Kick channel
