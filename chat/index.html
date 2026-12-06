@@ -49,11 +49,20 @@ body.transparent { background: transparent; }
 #panel ol { padding-left: 20px; }
 #log { margin-top: 12px; font: 12px/1.5 var(--mono); color: var(--text-dim); max-height: 140px; overflow: auto; }
 #secret { display: none; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9; max-width: min(720px, 92vw);
+  padding: 10px 18px; border-radius: 12px; background: rgba(26,26,46,.94); border: 1px solid var(--border);
+  font-size: 18px; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; }
+#toast.show { opacity: 1; }
+#panel .row { display: flex; gap: 6px; align-items: center; }
+#panel .row input { flex: 1; }
+#kickState { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+#kickState.on { color: var(--success); } #kickState.bad { color: var(--danger); }
 </style>
 </head>
 <body>
 <iframe id="game" title="game" allow="autoplay"></iframe>
 
+<div id="toast"></div>
 <div id="pill" title="Chat Play settings"><span class="dot" id="dot"></span><span id="pillText">Chat off</span></div>
 
 <div id="panel">
@@ -71,6 +80,16 @@ body.transparent { background: transparent; }
     <input id="keyIn" spellcheck="false">
     <button id="saveKey">Save key</button>
     <button id="newKey">New random key</button>
+  </div>
+
+  <label for="kickIn">Kick channel</label>
+  <div class="row"><input id="kickIn" placeholder="your Kick channel name" spellcheck="false" autocomplete="off"><button id="kickBtn" class="primary">Connect</button></div>
+  <input id="kickRoom" placeholder="chatroom ID (optional, only if the lookup is blocked)" spellcheck="false" style="margin-top:6px">
+  <div id="kickState">Kick: not connected</div>
+  <div id="kickSkip" style="font-size:12px;color:var(--gold);margin-top:4px"></div>
+  <div class="help" id="kickHelp">
+    <b>Kick:</b> type your channel name above and click <b>Connect</b>. No bot needed. Results show on screen (an OBS browser source works too).<br>
+    Replies do <b>not</b> appear in Kick chat: viewers only see their own <code>!play</code> line, and the answer shows on screen. If you also use a chat bot with the Slot Tools command below, you can run both: each viewer command is counted once.
   </div>
 
   <div class="help">
@@ -147,18 +166,47 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const randKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(36).padStart(2, "0")).join("").slice(0, 24);
 const log = t => { const d = document.createElement("div"); d.textContent = new Date().toLocaleTimeString() + "  " + t; $("log").prepend(d); while ($("log").children.length > 40) $("log").lastChild.remove(); };
 
+/* One confirmation for every link parameter (?relay= ?key= ?kick= ?kickkey=). A link only ever ASKS: each parameter registers what it
+   wants here, the address bar is cleaned, and nothing is saved or switched until the streamer clicks Accept. A bare OBS source
+   (?admin=false) has nobody to click, so it ignores every link request. */
+const linkAsk = {
+  items: [], refused: [],
+  add(text, accept, ignore) { this.items.push({ text, accept, ignore }); },
+  refuse(text) { this.refused.push(text); },
+  show() {
+    if (qs.get("admin") === "false") return;
+    if (!this.items.length && !this.refused.length) return;
+    const bar = document.createElement("div"); bar.id = "linkAsk";
+    bar.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:20;background:#22223a;border:1px solid #ff5c7a;border-radius:12px;padding:12px 14px;font-size:13px;color:#e8e8f0";
+    const msg = document.createElement("div"); bar.appendChild(msg);
+    const btn = (t, bg) => { const b = document.createElement("button"); b.textContent = t; b.style.cssText = "margin:8px 8px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #2a2a4a;color:#fff;cursor:pointer;background:" + bg; return b; };
+    const parts = [];
+    if (this.items.length) parts.push("This link wants to change: " + this.items.map(i => i.text).join("; ") + ". Only accept if you trust whoever sent it. Nothing is saved until you click Accept.");
+    if (this.refused.length) parts.push(this.refused.join(" "));
+    msg.textContent = parts.join(" ");
+    const done = () => bar.remove(), items = this.items;
+    if (items.length) {
+      const ok = btn("Accept", "#7c5cfc"), no = btn("Ignore", "#22223a");
+      ok.onclick = () => { done(); for (const i of items) i.accept(); };
+      no.onclick = () => { done(); for (const i of items) if (i.ignore) i.ignore(); };
+      bar.append(ok, no);
+    } else { const x = btn("OK", "#22223a"); x.onclick = done; bar.appendChild(x); }
+    document.body.appendChild(bar);
+  }
+};
+
 // ?key= hands out a key ahead of time; save it and drop it from the address bar so it never shows on stream.
 // A key in the link is NOT applied or saved here. It is held in memory, dropped from the address bar, and only
-// takes effect if the streamer clicks Accept in the banner below (see offerLinkKey).
+// takes effect if the streamer clicks Accept in the shared linkAsk prompt below.
 let key = store.get("hos.chatKey"), pendingKey = null;
 {
   const k = qs.get("key");
-  if (k !== null) {
-    if (KEY_RE.test(k) && k !== key) pendingKey = k;
-    qs.delete("key"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : ""));
-  }
+  if (k !== null && KEY_RE.test(k) && k !== key) pendingKey = k;
+  if (k !== null || qs.has("relay")) { qs.delete("key"); qs.delete("relay"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "")); }
 }
 if (!key || !KEY_RE.test(key)) { key = randKey(); store.set("hos.chatKey", key); }
+if (pendingKey) { const k = pendingKey, tail = x => "…" + x.slice(-4); linkAsk.add("chat key " + tail(key) + " to " + tail(k) + " and turn chat on", () => { store.set("hos.chatOn", "1"); useKey(k); if (!on) setOn(true); }); }
+if (RELAY_IGNORED) linkAsk.refuse("The link also asked for a different relay server; that is not allowed and was ignored. Chat only uses " + RELAY + ".");
 
 /* ---------- game frame ---------- */
 let game = Object.hasOwn(GAMES, qs.get("game") || "") ? qs.get("game") : (Object.hasOwn(GAMES, store.get("hos.chatGame") || "") ? store.get("hos.chatGame") : "spin-wheel");
@@ -260,9 +308,212 @@ async function answer(user, q) {
   return `🎮 ${name}, ${g.ok(verb === "pick" || verb === "guess" || verb === "bid" || verb === "dig" ? arg : words.join(" "))}`;
 }
 
+let pillR = { s: "", t: "Chat off" }, pillK = null;
+function renderPill() {
+  const parts = []; if (!(pillK && pillR.t === "Chat off")) parts.push(pillR.t); if (pillK) parts.push(pillK.t);
+  $("pillText").textContent = parts.join(" · ");
+  const on = pillR.s === "on" || (pillK && pillK.s === "on"), bad = !on && ((pillK && pillK.s === "off") || pillR.s === "off");
+  $("dot").className = "dot " + (on ? "on" : bad ? "off" : "");
+}
+function setPill(state, text) { pillR = { s: state, t: text }; renderPill(); }
+
+/* ---------- on-screen replies ---------- */
+let toastT = null;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 5000); }
+
+/* ---------- Kick chat, read-only, straight from this page ----------
+   channel name -> chatroom id (kick.com public channel lookup, CORS-open) -> Pusher socket with Kick's public
+   app key -> subscribe chatrooms.<id>.v2. Sends only pusher:subscribe, pusher:ping and pusher:pong. No login, no token.
+   KEY HAND-OFF: Kick rotates the public key now and then (close code 4001). The page reads the current key from
+   kick-key.json next to this page (fetched with a cache-buster on connect and again on 4001); the key below is only the
+   fallback. kick-key.json can also carry "disabled": true to switch the feature off. See ../tools/README.md. */
+const KICK_API = "https://kick.com/api/v2/channels/";
+const KICK_FALLBACK = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };   // public key used by kick.com's own web client (2026-12-06)
+const KICK_KEY_RE = /^[a-f0-9]{16,32}$/i, KICK_CL_RE = /^[a-z0-9]{2,8}$/;
+const KICK_WS = (k, c) => "wss://ws-" + c + ".pusher.com/app/" + encodeURIComponent(k) + "?protocol=7&client=js&version=8.4.0-rc2&flash=false";
+let kws = null, kwant = false, kslug = "", kroom = "", kTry = 0, kRetry = null, kWatch = null, kPingT = null, kRun = 0, kAtt = 0, kMsgs = 0, kLookFail = 0;
+let kKeyOk = null, kKey = KICK_FALLBACK.key, kCluster = KICK_FALLBACK.cluster, kKeyTried = new Set(), kKeySrc = "built-in", kOpens = 0;
+function kState(cls, text, pill) { $("kickState").className = cls; $("kickState").textContent = "Kick: " + text; pillK = pill === undefined ? pillK : pill; renderPill(); }
+const kOffText = j => "direct chat reading is switched off for now" + (j.note ? " (" + j.note + ")" : "") + ". Relay chat is not affected.";
+function kStop(text) { kwant = false; kClose(); $("kickBtn").textContent = "Connect"; kState("bad", text, { s: "off", t: "Kick stopped" }); }
+/* Current key from the site's own kick-key.json (same origin, never cached). Returns null if unreadable. */
+async function kFetchKey() {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch("kick-key.json?t=" + Date.now(), { cache: "no-store", credentials: "omit", signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json(); if (!j || typeof j !== "object") return null;
+    return { key: KICK_KEY_RE.test(j.key) ? j.key : null, cluster: KICK_CL_RE.test(j.cluster) ? j.cluster : null, disabled: j.disabled === true, note: typeof j.note === "string" ? j.note.slice(0, 120) : "" };
+  } catch { return null; } finally { clearTimeout(t); }
+}
+async function kLookup(slug) {
+  for (const s of new Set([slug, slug.replace(/_/g, "-")])) {
+    const r = await fetch(KICK_API + encodeURIComponent(s), { credentials: "omit", cache: "no-store" });
+    if (r.status === 404) continue;
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); if (j && j.chatroom && j.chatroom.id) return String(j.chatroom.id);
+  }
+  throw new Error("channel not found");
+}
+function kDrop() {   // detach and close the current socket: after this nothing can reach the page from it
+  clearTimeout(kWatch); clearTimeout(kPingT);
+  if (kws) { const w = kws; kws = null; w.onopen = w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch {} }
+}
+function kClose() { kRun++; kAtt++; clearTimeout(kRetry); kDrop(); kQ.length = 0; kSkipped = kSkipShown = 0; $("kickSkip").textContent = ""; }
+function kSchedule(run, why) {
+  if (!kwant || run !== kRun) return;
+  kDrop();
+  const d = Math.min(30000, 1000 * 2 ** Math.min(kTry++, 5));
+  kState("bad", why + ", reconnecting in " + Math.round(d / 1000) + "s", { s: "", t: "Kick reconnecting…" });
+  clearTimeout(kRetry); kRetry = setTimeout(() => kOpen(run), d);
+}
+async function kOpen(run) {
+  if (!kwant || run !== kRun) return;
+  const att = ++kAtt; clearTimeout(kRetry); kDrop();          // exactly one attempt alive at a time
+  const live = () => kwant && run === kRun && att === kAtt;
+  kState("", "connecting to " + kslug + "...", { s: "", t: "Kick connecting…" });
+  { const j = await kFetchKey(); if (!live()) return;            // every (re)connect re-reads the hand-off file: kill switch and newest key
+    if (j && j.disabled) return kStop(kOffText(j));
+    if (j && j.key && kKeySrc !== "?kickkey=") { kKey = j.key; if (j.cluster) kCluster = j.cluster; kKeySrc = "kick-key.json"; } }
+  try { if (!kroom) kroom = $("kickRoom").value.trim() || await kLookup(kslug); }
+  catch (e) { if (!live()) return; if (/^HTTP (403|429)$/.test(e.message) && ++kLookFail >= 3) return kStop("Kick is refusing the channel lookup (" + e.message + "). Type the chatroom ID in the box above and click Connect again.");
+    if (e.message === "channel not found") return kStop("channel \"" + kslug + "\" was not found. Check the spelling."); return kSchedule(run, (navigator.onLine === false ? "no internet" : "lookup failed (" + e.message + ")")); }
+  if (!live()) return;
+  const key = kKey, cluster = kCluster;
+  let w; try { w = new WebSocket(KICK_WS(key, cluster)); } catch (e) { return kSchedule(run, "socket error"); }
+  kws = w; kOpens++;
+  let wd = 20000, wait = 45000;   // 20 s to connect; once connected: ping after 45 s of quiet and give up if no answer in 20 s; give up after activity_timeout + 30 s of total silence
+  const bump = () => {
+    clearTimeout(kWatch); clearTimeout(kPingT);
+    kWatch = setTimeout(() => { if (kws === w) kSchedule(run, "connection went silent"); }, wd);
+    if (wd > 20000) kPingT = setTimeout(() => { try { if (kws === w && w.readyState === 1) { w.send(JSON.stringify({ event: "pusher:ping", data: {} })); clearTimeout(kWatch); kWatch = setTimeout(() => { if (kws === w) kSchedule(run, "connection went silent"); }, 20000); } } catch {} }, wait);
+  };
+  bump();
+  w.onopen = () => { if (kws === w) w.send(JSON.stringify({ event: "pusher:subscribe", data: { auth: "", channel: "chatrooms." + kroom + ".v2" } })); };
+  w.onerror = () => {};
+  w.onclose = e => {
+    if (kws !== w) return; kws = null; clearTimeout(kWatch); clearTimeout(kPingT);
+    if (e.code === 4001) return kRekey(run, key);
+    if (e.code >= 4000 && e.code < 4100) return kStop("it refused the chat connection (code " + e.code + "). The page needs an update.");
+    kSchedule(run, navigator.onLine === false ? "no internet" : "disconnected (code " + e.code + ")");
+  };
+  w.onmessage = m => {
+    if (kws !== w || typeof m.data !== "string" || m.data.length > 20000) return;
+    let f; try { f = JSON.parse(m.data); } catch { return; }
+    if (!f || typeof f.event !== "string") return;
+    if (f.event === "pusher:ping") { bump(); w.send(JSON.stringify({ event: "pusher:pong", data: {} })); }
+    else if (f.event === "pusher:pong") bump();
+    else if (f.event === "pusher:connection_established") { try { const a = +JSON.parse(f.data).activity_timeout; wd = Number.isFinite(a) && a > 0 && a < 3600 ? (a + 30) * 1000 : 150000; } catch { wd = 150000; } bump(); }
+    else if (f.event === "pusher_internal:subscription_succeeded") { kTry = 0; kKeyTried.clear(); bump(); kState("on", "connected to " + kslug + " (room " + kroom + ")", { s: "on", t: "Kick live" }); log("Kick connected: " + kslug + " (key from " + kKeySrc + ")"); }
+    else if (f.event === "pusher:error") { bump(); kState("bad", "error " + String(f.data).slice(0, 80)); }
+    else { bump(); kPublication(f); }
+  };
+}
+/* Close code 4001 = Kick's key changed. Fetch the hand-off file again; try any NEW key once, otherwise stop with a clear message. */
+async function kRekey(run, usedKey) {
+  kKeyTried.add(usedKey);
+  kState("bad", "its chat key changed, fetching the new one...", { s: "", t: "Kick reconnecting…" });
+  const att = ++kAtt;
+  const j = await kFetchKey();
+  if (!kwant || run !== kRun || att !== kAtt) return;
+  if (j && j.disabled) return kStop(kOffText(j));
+  if (j && j.key && !kKeyTried.has(j.key)) { kKey = j.key; if (j.cluster) kCluster = j.cluster; kKeySrc = "kick-key.json"; log("Kick key updated from kick-key.json"); return kOpen(run); }
+  // no new key yet: keep this page waiting and look again every 60 s (no reload needed once the site owner publishes it)
+  kState("bad", "its chat key changed (4001). Waiting for the site's new key, checking every minute...", { s: "", t: "Kick waiting for key" });
+  clearTimeout(kRetry); kRetry = setTimeout(() => kRekey(run, usedKey), 60000);
+}
+
+/* One chat line from Kick. Untrusted: only a "!play ..." line gets through, name and words are cleaned, and the games only ever
+   receive the fixed messages built by GAMES[...].act / the join call, never the raw chat text. */
+const cleanName = n => String(n || "").normalize("NFKC").replace(/[^\p{L}\p{N}_ .-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+const kQ = [], kLast = new Map(); let kWorkers = 0, kSkipped = 0, kSkipShown = 0;
+const K_QMAX = 2000, K_WORKERS = 32;   // bounded queue; up to 32 commands in flight so a round-start burst drains in seconds
+function kPublication(env) {
+  if (!env || env.event !== "App\\Events\\ChatMessageEvent") return;
+  let d = env.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+  if (!d || typeof d.content !== "string") return;
+  kMsgs++;
+  if (d.content.length > 600 || d.content.indexOf("!") < 0) return;   // cheap exit for the vast majority of chat
+  const m = /^\s*!play(?:\s+(.*))?$/i.exec(d.content.replace(/\[emote:\d+:[^\]]*\]/g, " ").trim());
+  if (!m) return;
+  const rawUser = d.sender && (typeof d.sender.username === "string" ? d.sender.username : typeof d.sender.slug === "string" ? d.sender.slug : "");
+  const user = cleanName(rawUser), q = (m[1] || "").replace(/[^\p{L}\p{N} _.#:+-]/gu, "").slice(0, 80);
+  if (!user) return;
+  // flood guard: one command per viewer per 1.5 s (repeat spam, not counted as skipped). Everything else is queued
+  // oldest first; only past K_QMAX waiting lines is a new line dropped, and then the skipped count is shown on screen.
+  const now = Date.now(), uk = user.toLowerCase(), last = kLast.get(uk);
+  if (last && now - last < 1500) return;
+  if (kLast.size > 5000) kLast.clear();
+  kLast.set(uk, now);
+  if (kQ.length >= K_QMAX) { kSkipped++; kShowSkipped(); return; }
+  kQ.push({ user, q }); kPump();
+}
+function kShowSkipped() {
+  $("kickSkip").textContent = "Skipped " + kSkipped + " !play line" + (kSkipped === 1 ? "" : "s") + " (too many at once)";
+  if (kSkipped - kSkipShown >= 1) { kSkipShown = kSkipped; toast("🎮 " + kSkipped + " !play lines skipped, too many at once"); }
+}
+function kPump() { while (kWorkers < K_WORKERS && kQ.length) kWorkers++, kWork(); }
+async function kWork() {
+  try {
+    while (kQ.length) {
+      const it = kQ.shift();
+      const r = await run("kick", it.user, it.q);
+      if (r.dup) { log("kick !play " + it.q + "  (also came via the bot, counted once)"); continue; }
+      log("kick !play " + it.q + "  ->  " + r.text); toast(r.text);
+    }
+  } catch {} finally { kWorkers--; }
+}
+/* Both paths feed one place: when a Kick channel is connected AND a bot calls the relay, the same viewer command
+   arriving from the other path within 10 s reuses the first answer instead of running again. With no Kick channel
+   connected this just calls answer(), exactly as before. */
+const recent = new Map();
+async function run(src, user, q) {
+  if (!kwant) return { text: await answer(user, q), dup: false };
+  const norm = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+  const k = String(user || "").trim().toLowerCase().replace(/-/g, "_") + "|" + norm, now = Date.now(), e = recent.get(k);
+  if (e && e.src !== src && now - e.t < 10000) return { text: await e.p, dup: true };
+  const p = answer(user, q); recent.set(k, { t: now, src, p });
+  if (recent.size > 300) for (const [kk, v] of recent) if (now - v.t > 10000) recent.delete(kk);
+  return { text: await p, dup: false };
+}
+async function kConnect() {
+  const slug = $("kickIn").value.trim().toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "");
+  if (!slug) { kState("bad", "type your channel name first"); return; }
+  kClose(); kwant = true; kslug = slug; kroom = ""; kTry = 0; kLookFail = 0; kKeyTried.clear(); store.set("hos.kickChannel", slug);
+  $("kickBtn").textContent = "Disconnect"; const run0 = kRun, att = ++kAtt;
+  kState("", "connecting to " + slug + "...", { s: "", t: "Kick connecting…" });
+  const j = await kFetchKey();
+  if (!kwant || run0 !== kRun || att !== kAtt) return;
+  if (j && j.disabled) return kStop(kOffText(j));
+  kKey = KICK_FALLBACK.key; kCluster = KICK_FALLBACK.cluster; kKeySrc = "built-in";
+  if (j && j.key) { kKey = j.key; kKeySrc = "kick-key.json"; if (j.cluster) kCluster = j.cluster; }
+  if (kKeyOk) { kKey = kKeyOk; kKeySrc = "?kickkey="; }   // testing override: only after the streamer confirmed the link, this visit only, never saved
+  kOpen(run0);
+}
+function kDisconnect() { kwant = false; kClose(); store.set("hos.kickChannel", ""); $("kickBtn").textContent = "Connect"; kState("", "not connected", null); }
+$("kickBtn").onclick = () => (kwant ? kDisconnect() : kConnect());
+$("kickIn").onkeydown = e => { if (e.key === "Enter") kConnect(); };
+addEventListener("offline", () => { if (!kwant) return; kAtt++; clearTimeout(kRetry); kDrop(); kState("bad", "no internet connection. It will reconnect by itself when the connection is back.", { s: "", t: "Kick offline" }); });
+addEventListener("online", () => { if (kwant && !kws) { kTry = 0; clearTimeout(kRetry); kOpen(kRun); } });   // network is back: don't wait out the backoff
+window.__kick = { get state() { return { want: kwant, room: kroom, msgs: kMsgs, opens: kOpens, queued: kQ.length, key: kKey, keySrc: kKeySrc, open: !!kws, text: $("kickState").textContent, pill: $("pillText").textContent }; }, handle: kPublication };
+/* ?kick=<channel> and ?kickkey=<key> only ask, through the shared linkAsk prompt above. They are removed from the address bar either way. */
+{
+  const u = new URLSearchParams(location.search), wantCh = (u.get("kick") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40),
+        wantKey = KICK_KEY_RE.test(u.get("kickkey") || "") ? u.get("kickkey") : null, saved = store.get("hos.kickChannel");
+  qs.delete("kick"); qs.delete("kickkey");
+  if (u.has("kick") || u.has("kickkey")) { u.delete("kick"); u.delete("kickkey"); history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : "")); }
+  if (saved) { $("kickIn").value = saved; kConnect(); }   // the streamer's own earlier choice
+  const ask = [wantCh && wantCh !== saved ? "Kick channel: " + wantCh : "", wantKey ? "Kick test key: " + wantKey.slice(0, 6) + "…" : ""].filter(Boolean);
+  if (ask.length && qs.get("admin") !== "false") {
+    if (wantCh && !saved) $("kickIn").value = wantCh;   // pre-fill only, nothing saved
+    linkAsk.add(ask.join("; "),
+      () => { kKeyOk = wantKey; if (wantCh) $("kickIn").value = wantCh; if (wantCh || (wantKey && saved)) kConnect(); },
+      () => { if (!saved) $("kickIn").value = ""; });
+  }
+}
+
 /* ---------- relay socket ---------- */
 let ws = null, on = false, ping = null;
-function setPill(state, text) { $("dot").className = "dot " + state; $("pillText").textContent = text; }
 function connect() {
   if (!on) return;
   ws = new WebSocket(RELAY.replace(/^http/, "ws") + "/ws/" + key);
@@ -271,7 +522,7 @@ function connect() {
     if (e.data === "pong") return;
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (!m || typeof m !== "object" || typeof m.id !== "string" || m.id.length > 100) return;
-    const text = await answer(typeof m.user === "string" ? m.user : "", typeof m.q === "string" ? m.q : "");
+    const text = (await run("relay", typeof m.user === "string" ? m.user : "", typeof m.q === "string" ? m.q : "")).text;
     log(`!play ${m.q || ""}  →  ${text}`);
     try { ws.send(JSON.stringify({ id: m.id, text })); } catch {}
   };
@@ -306,30 +557,7 @@ function useKey(k) {
 $("saveKey").onclick = () => useKey($("keyIn").value.trim());
 $("newKey").onclick = () => useKey(randKey());
 
-/* Link-supplied key / relay: show what would change and wait for a click. Nothing is saved before that. */
-function offerLinkKey() {
-  if (qs.get("admin") === "false") return;   // nobody can click on a bare OBS source: ignore the key
-  if (!pendingKey && !RELAY_IGNORED) return;
-  const bar = document.createElement("div");
-  bar.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:20;background:#22223a;border:1px solid #ff5c7a;border-radius:12px;padding:12px 14px;font-size:13px;color:#e8e8f0";
-  const msg = document.createElement("div"); bar.appendChild(msg);
-  const tail = k => "…" + k.slice(-4);
-  const lines = [];
-  if (pendingKey) lines.push("A link wants to replace your chat key (" + tail(key) + ") with a new key (" + tail(pendingKey) + ") and turn chat on. Only accept if Bill or you made this link.");
-  if (RELAY_IGNORED) lines.push("The link asked for a different relay server; that was ignored. Chat only uses " + RELAY + ".");
-  msg.textContent = lines.join(" ");
-  const done = () => bar.remove();
-  if (pendingKey) {
-    const ok = document.createElement("button"), no = document.createElement("button");
-    ok.textContent = "Accept new key"; no.textContent = "Ignore";
-    for (const b of [ok, no]) b.style.cssText = "margin:8px 8px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #2a2a4a;background:#7c5cfc;color:#fff;cursor:pointer";
-    ok.onclick = () => { const k = pendingKey; pendingKey = null; store.set("hos.chatOn", "1"); useKey(k); if (!on) setOn(true); done(); };
-    no.onclick = () => { pendingKey = null; done(); };
-    bar.append(ok, no);
-  } else { const x = document.createElement("button"); x.textContent = "OK"; x.style.cssText = "margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid #2a2a4a;background:#22223a;color:#fff;cursor:pointer"; x.onclick = done; bar.appendChild(x); }
-  document.body.appendChild(bar);
-}
-offerLinkKey();
+linkAsk.show();
 if (store.get("hos.chatOn")) setOn(true);
 </script>
 </body>
