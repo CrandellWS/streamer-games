@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make your own animated emotes with SVG | Home Office Studios</title>
+<meta name="description" content="A free, step-by-step way for streamers to make animated emotes: describe the idea, have an AI build it as animated SVG, check it, then size it for Kick, Discord and MyPrize.">
+<meta name="theme-color" content="#7c5cfc">
+<meta property="og:title" content="Make your own animated emotes with SVG | Home Office Studios">
+<meta property="og:description" content="Describe the idea, have an AI build it as animated SVG, check it, size it for Kick, Discord and MyPrize. Free.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://homeofficestudios.com/guides/emotes/">
+<meta property="og:image" content="https://homeofficestudios.com/emotes/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://homeofficestudios.com/guides/emotes/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0d14; --bg2: #14141f; --surface: #1a1a2e; --surface2: #22223a; --border: #2a2a4a;
+  --text: #e8e8f0; --text-dim: #9a9abb; --accent: #7c5cfc; --accent-glow: rgba(124, 92, 252, 0.4);
+  --gold: #ffd700; --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.65; min-height: 100vh; }
+a { color: #a48cff; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 8px; }
+.skip:focus { left: 8px; z-index: 10; }
+.top { max-width: 900px; margin: 0 auto; padding: 18px 24px 0; display: flex; gap: 18px; flex-wrap: wrap; }
+.top a { color: var(--text-dim); text-decoration: none; font-size: 0.9rem; }
+.top a:hover { color: var(--text); }
+.hero { text-align: center; padding: 40px 24px 28px; background: radial-gradient(ellipse at 50% 0%, rgba(124, 92, 252, 0.15) 0%, transparent 70%); }
+.hero h1 { font-size: clamp(1.8rem, 4.6vw, 2.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.hero h1 .accent { color: var(--accent); }
+.hero h1 .gold { color: var(--gold); }
+.hero p { color: var(--text-dim); font-size: clamp(1rem, 2.4vw, 1.15rem); max-width: 640px; margin: 14px auto 0; }
+.examples { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+.examples img { width: 84px; height: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px; }
+main { max-width: 900px; margin: 0 auto; padding: 8px 24px 60px; }
+section { margin-top: 44px; }
+h2 { font-size: 1.45rem; font-weight: 700; margin-bottom: 12px; }
+h3 { font-size: 1.08rem; margin-bottom: 6px; }
+p + p { margin-top: 8px; }
+.dim { color: var(--text-dim); }
+.steps { counter-reset: s; list-style: none; display: grid; gap: 16px; }
+.steps > li { counter-increment: s; position: relative; padding: 18px 20px 18px 66px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.steps > li::before { content: counter(s); position: absolute; left: 18px; top: 17px; width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #9b7cfc); color: #fff; font-weight: 800; text-align: center; line-height: 34px; }
+.steps ul { margin: 8px 0 0 18px; color: var(--text-dim); }
+.steps li li + li { margin-top: 3px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 16px; min-height: 42px; border-radius: 100px; font: inherit; font-size: 0.92rem; font-weight: 600;
+  background: var(--accent); color: #fff; border: 0; text-decoration: none; cursor: pointer; }
+.btn.ghost { background: var(--bg2); border: 1px solid var(--accent); color: var(--text); }
+.btn:hover { filter: brightness(1.1); }
+.prompt { margin-top: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: var(--mono); font-size: 0.86rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #d7d0ff; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ok { color: #44ff88; font-size: 0.85rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-dim); font-weight: 600; }
+td code, p code, li code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.card ul { margin-left: 18px; color: var(--text-dim); font-size: 0.92rem; }
+.warn { border-left: 4px solid var(--gold); padding: 10px 16px; background: var(--surface); border-radius: 0 10px 10px 0; margin-top: 14px; }
+.forge { display: block; margin-top: 12px; padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--accent); color: var(--text); text-decoration: none; box-shadow: 0 0 18px var(--accent-glow); }
+.forge b { color: var(--gold); }
+.forge:hover { background: var(--surface2); }
+.tablewrap { overflow-x: auto; }
+footer { text-align: center; padding: 36px 24px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.85rem; }
+footer a { text-decoration: none; }
+@media (max-width: 600px) {
+  .top { padding: 14px 16px 0; }
+  .hero { padding: 28px 16px 20px; }
+  main { padding: 0 16px 48px; }
+  .steps > li { padding: 56px 16px 16px; }
+  .steps > li::before { top: 14px; left: 16px; }
+  .examples img { width: 64px; height: 64px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the steps</a>
+<nav class="top" aria-label="Site"><a href="../../">← Home Office Studios</a><a href="../../emotes/">Free emote library</a></nav>
+
+<header class="hero">
+  <h1><span class="accent">Make your own</span> <span class="gold">animated emotes</span> with SVG</h1>
+  <p>Describe an idea, let an AI draw it as animated vector art, check it at chat size, then turn it into Kick, Discord and MyPrize files. No drawing skills, no paid tools.</p>
+  <div class="examples" aria-label="Emotes made this way">
+    <img src="../../emotes/files/diamond-rain-myprize.webp" alt="Animated emote: falling diamonds" width="84" height="84">
+    <img src="../../emotes/files/arcade-pusher-myprize.webp" alt="Animated emote: coin pusher arcade machine" width="84" height="84">
+    <img src="../../emotes/files/let-it-cook-myprize.webp" alt="Animated emote: pan over flames" width="84" height="84">
+    <img src="../../emotes/files/squirrel-trees-myprize.webp" alt="Animated emote: squirrel dashing past trees" width="84" height="84">
+  </div>
+</header>
+
+<main id="main">
+  <section aria-labelledby="why-h">
+    <h2 id="why-h">Why SVG?</h2>
+    <p>SVG is drawing with shapes instead of pixels. The AI writes the emote as shapes that move a little each frame, renders every frame at full size, and only then turns them into a GIF. Edges stay sharp at 500 px and still read at the tiny size chat shows them. When you want a change ("make it purple", "slower"), the AI edits a number instead of redrawing.</p>
+  </section>
+
+  <section aria-labelledby="steps-h">
+    <h2 id="steps-h">The steps</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pick one idea you can say in two words</h3>
+        <p>"Sleepy cat", "diamond rain", "jackpot burst". If it needs a sentence, simplify it.</p>
+        <ul>
+          <li>One main thing, big (about 60% of the square), plus at most two small extras.</li>
+          <li>Text is optional. If you want a word, keep it short (<code>GG</code>, <code>WIN</code>, <code>HYPE</code>, <code>RIP</code>). Long words like CONGRATULATIONS cannot be read at chat size; swap them for a short one.</li>
+          <li>No logos, brands or other people's characters. A generic version reads the same at emote size and is safe to share.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Give the AI the instruction sheet, then describe your emote</h3>
+        <p>Use an AI chat that can run code (one that can make and attach files). Paste or upload our free instruction sheet first. It tells the AI exactly how to build the emote: SVG frames, a seamless loop, a transparent background, a 500 × 500 GIF under 1 MB, and a size report at the end.</p>
+        <div class="row">
+          <a class="btn" href="svg-emote-builder.md" download>Download the instruction sheet</a>
+          <a class="btn ghost" href="svg-emote-builder.md">Read it first</a>
+        </div>
+        <p style="margin-top:14px">Then ask in plain words. For example:</p>
+        <div class="prompt" id="p1">A tiny treasure chest shakes, bursts open and launches three big diamonds into the air. The diamonds fall back in, the lid closes, and the loop starts again.</div>
+        <div class="row"><button class="btn ghost" type="button" data-copy="p1">Copy this example</button><span class="ok" role="status" aria-live="polite"></span></div>
+        <p class="dim" style="margin-top:10px">If the AI can't run code, the sheet tells it to hand you a ready-to-run script and the commands to run it instead.</p>
+      </li>
+      <li>
+        <h3>Check it at the size chat really shows</h3>
+        <p>Chat shows emotes at roughly 22 to 32 px, not the 500 px you are looking at.</p>
+        <ul>
+          <li><b>Squint test:</b> look at it tiny, on a dark and a light background. If you can't tell what it is, ask for bolder shapes or fewer details.</li>
+          <li><b>Loop:</b> watch it loop a few times. If it jumps at the restart, say "the loop jumps".</li>
+          <li><b>First frame:</b> it is the picture people see in the emote picker. Ask for the best-looking moment to be frame one.</li>
+          <li><b>Edges:</b> a white or neon fringe around the art on dark chat means the edges need cleaning; say "white fringe".</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Make the three platform sizes with Emote Forge</h3>
+        <p>Drop the finished GIF into Emote Forge. It runs in your browser (nothing is uploaded) and gives you all three files:</p>
+        <div class="tablewrap"><table>
+          <tr><th>Platform</th><th>Size</th><th>Format</th><th>Limit</th></tr>
+          <tr><td>Kick</td><td>500 × 500</td><td>GIF</td><td>1 MB</td></tr>
+          <tr><td>Discord</td><td>128 × 128</td><td>GIF</td><td>256 KB</td></tr>
+          <tr><td>MyPrize</td><td>112 × 112</td><td>animated WebP</td><td>under 40 KB</td></tr>
+        </table></div>
+        <a class="forge" href="https://crandellws.github.io/emote-forge/"><b>Open Emote Forge</b>: convert your GIF to Kick, Discord and MyPrize sizes →</a>
+      </li>
+      <li>
+        <h3>Upload it</h3>
+        <p>Kick: Creator Dashboard, then Emotes. Discord: Server Settings, then Emoji (members need Nitro to post animated emoji). MyPrize: your channel's emote settings. The <a href="../../emotes/#how">emote library</a> has the same steps.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="look-h">
+    <h2 id="look-h">What makes an emote look good</h2>
+    <div class="cards">
+      <div class="card"><h3>Shapes</h3><ul>
+        <li>Bold silhouette, thick outlines.</li>
+        <li>Outline in a darker shade of the fill, not pure black.</li>
+        <li>Light, middle and dark tone per object; strong contrast between neighbours.</li>
+        <li>A face is two eyes and a mouth. Tiny details vanish.</li>
+      </ul></div>
+      <div class="card"><h3>Motion</h3><ul>
+        <li>Plan it like a tiny story: start, build, payoff, settle, loop.</li>
+        <li>One big moment per loop, gentle motion the rest of the time.</li>
+        <li>Pops overshoot a little; falling things speed up.</li>
+        <li>About 15 frames a second, 1.5 to 2.5 seconds per loop.</li>
+        <li>Hold a pose by showing a frame longer, not by repeating it.</li>
+      </ul></div>
+      <div class="card"><h3>Transparency</h3><ul>
+        <li>GIF see-through is all or nothing: no soft fades over a clear background.</li>
+        <li>Glow and smoke turn muddy on a clear background. Put them on a small dark panel, or use hard shapes.</li>
+        <li>Keep the moving parts inside the square so nothing gets cut off.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fix-h">
+    <h2 id="fix-h">Asking for changes</h2>
+    <p>Short notes work best. The AI should change one thing, rebuild, and check it again.</p>
+    <div class="tablewrap"><table>
+      <tr><th>You see</th><th>Say</th></tr>
+      <tr><td>Wrong colour</td><td>"same, but purple"</td></tr>
+      <tr><td>Something too small</td><td>"bigger diamonds" (ask it to measure the result)</td></tr>
+      <tr><td>A jump when it restarts</td><td>"the loop jumps"</td></tr>
+      <tr><td>White or neon outline on dark chat</td><td>"white fringe"</td></tr>
+      <tr><td>Word can't be read small</td><td>"shorter word" or "drop the text"</td></tr>
+      <tr><td>File too big</td><td>"under 1 MB please": it should cut colours, then frames, then simplify, before shrinking</td></tr>
+      <tr><td>An uploader rejects the GIF</td><td>"re-save with full frames for strict uploaders"</td></tr>
+    </table></div>
+    <p class="warn">Keep logos, brands and characters you don&#39;t own out of your emotes, so you can share them freely.</p>
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h">Want ready-made ones?</h2>
+    <p>Grab free animated emotes from the <a href="../../emotes/">Home Office Studios emote library</a>, already sized for all three platforms.</p>
+  </section>
+</main>
+
+<footer><p>Home Office Studios &mdash; Made for streamers, by streamers. <a href="../../">More free tools</a> · <a href="../../emotes/">Free emotes</a></p></footer>
+<script>
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.dataset.copy).textContent, s = b.parentNode.querySelector('.ok');
+      function done(ok) { s.textContent = ok ? 'Copied' : 'Select the text and copy it'; }
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
+  });
+})();
+</script>
+</body>
+</html>

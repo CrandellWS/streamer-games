@@ -1,0 +1,1653 @@
+{
+ "sections": [
+  {
+   "id": "faces",
+   "title": "Faces and feelings",
+   "emotes": [
+    {
+     "id": "laugh-cry",
+     "label": "Laugh Cry",
+     "source": "laugh_cry.gif",
+     "files": {
+      "discord": "laugh-cry-discord.gif",
+      "kick": "laugh-cry-kick.gif",
+      "myprize": "laugh-cry-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q50/every2"
+    },
+    {
+     "id": "sob",
+     "label": "Sob",
+     "source": "sob.gif",
+     "files": {
+      "discord": "sob-discord.gif",
+      "kick": "sob-kick.gif",
+      "myprize": "sob-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "64c",
+     "myprize_how": "q65"
+    },
+    {
+     "id": "rage-steam",
+     "label": "Rage Steam",
+     "source": "rage_steam.gif",
+     "files": {
+      "discord": "rage-steam-discord.gif",
+      "kick": "rage-steam-kick.gif",
+      "myprize": "rage-steam-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q65/every2"
+    },
+    {
+     "id": "pog-shock",
+     "label": "Pog Shock",
+     "source": "pog_shock.gif",
+     "files": {
+      "discord": "pog-shock-discord.gif",
+      "kick": "pog-shock-kick.gif",
+      "myprize": "pog-shock-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q40"
+    },
+    {
+     "id": "sleeper",
+     "label": "Sleeper",
+     "source": "sleeper.gif",
+     "files": {
+      "discord": "sleeper-discord.gif",
+      "kick": "sleeper-kick.gif",
+      "myprize": "sleeper-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q30"
+    },
+    {
+     "id": "facepalm",
+     "label": "Facepalm",
+     "source": "facepalm.gif",
+     "files": {
+      "discord": "facepalm-discord.gif",
+      "kick": "facepalm-kick.gif",
+      "myprize": "facepalm-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q65"
+    },
+    {
+     "id": "shrug",
+     "label": "Shrug",
+     "source": "shrug.gif",
+     "files": {
+      "discord": "shrug-discord.gif",
+      "kick": "shrug-kick.gif",
+      "myprize": "shrug-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q50"
+    },
+    {
+     "id": "thinking",
+     "label": "Thinking",
+     "source": "thinking.gif",
+     "files": {
+      "discord": "thinking-discord.gif",
+      "kick": "thinking-kick.gif",
+      "myprize": "thinking-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q65"
+    },
+    {
+     "id": "cringe",
+     "label": "Cringe",
+     "source": "cringe.gif",
+     "files": {
+      "discord": "cringe-discord.gif",
+      "kick": "cringe-kick.gif",
+      "myprize": "cringe-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q80/every2"
+    },
+    {
+     "id": "nervous-sweat",
+     "label": "Nervous Sweat",
+     "source": "nervous_sweat.gif",
+     "files": {
+      "discord": "nervous-sweat-discord.gif",
+      "kick": "nervous-sweat-kick.gif",
+      "myprize": "nervous-sweat-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q65"
+    },
+    {
+     "id": "salute",
+     "label": "Salute",
+     "source": "salute.gif",
+     "files": {
+      "discord": "salute-discord.gif",
+      "kick": "salute-kick.gif",
+      "myprize": "salute-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q80"
+    },
+    {
+     "id": "clap",
+     "label": "Clap",
+     "source": "clap.gif",
+     "files": {
+      "discord": "clap-discord.gif",
+      "kick": "clap-kick.gif",
+      "myprize": "clap-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q65/every2"
+    },
+    {
+     "id": "wave",
+     "label": "Wave",
+     "source": "wave.gif",
+     "files": {
+      "discord": "wave-discord.gif",
+      "kick": "wave-kick.gif",
+      "myprize": "wave-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "96c",
+     "myprize_how": "q65/every2"
+    },
+    {
+     "id": "blush",
+     "label": "Blush",
+     "source": "blush.gif",
+     "files": {
+      "discord": "blush-discord.gif",
+      "kick": "blush-kick.gif",
+      "myprize": "blush-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "128c",
+     "myprize_how": "q40"
+    }
+   ]
+  },
+  {
+   "id": "reactions",
+   "title": "Reactions and words",
+   "emotes": [
+    {
+     "id": "arcade-word",
+     "label": "Arcade Word",
+     "source": "arcade_word.gif",
+     "files": {
+      "discord": "arcade-word-discord.gif",
+      "kick": "arcade-word-kick.gif",
+      "myprize": "arcade-word-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "congrats-left",
+     "label": "Congrats (left half)",
+     "source": "congrats_left.gif",
+     "files": {
+      "discord": "congrats-left-discord.gif",
+      "kick": "congrats-left-kick.gif",
+      "myprize": "congrats-left-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "congrats-right",
+     "label": "Congrats (right half)",
+     "source": "congrats_right.gif",
+     "files": {
+      "discord": "congrats-right-discord.gif",
+      "kick": "congrats-right-kick.gif",
+      "myprize": "congrats-right-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "congrats-word",
+     "label": "Congrats",
+     "source": "congrats_word.gif",
+     "files": {
+      "discord": "congrats-word-discord.gif",
+      "kick": "congrats-word-kick.gif",
+      "myprize": "congrats-word-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "winners-word",
+     "label": "Winners Word",
+     "source": "winners_word.gif",
+     "files": {
+      "discord": "winners-word-discord.gif",
+      "kick": "winners-word-kick.gif",
+      "myprize": "winners-word-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "good-luck",
+     "label": "Good Luck",
+     "source": "good_luck.gif",
+     "files": {
+      "discord": "good-luck-discord.gif",
+      "kick": "good-luck-kick.gif",
+      "myprize": "good-luck-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "nailed-it",
+     "label": "Nailed It",
+     "source": "nailed_it.gif",
+     "files": {
+      "discord": "nailed-it-discord.gif",
+      "kick": "nailed-it-kick.gif",
+      "myprize": "nailed-it-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "heres-your-sign",
+     "label": "Here's Your Sign",
+     "source": "heres_your_sign.gif",
+     "files": {
+      "discord": "heres-your-sign-discord.gif",
+      "kick": "heres-your-sign-kick.gif",
+      "myprize": "heres-your-sign-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "let-it-cook",
+     "label": "Let It Cook",
+     "source": "let_it_cook.gif",
+     "files": {
+      "discord": "let-it-cook-discord.gif",
+      "kick": "let-it-cook-kick.gif",
+      "myprize": "let-it-cook-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "press-f",
+     "label": "Press F",
+     "source": "press_f.gif",
+     "files": {
+      "discord": "press-f-discord.gif",
+      "kick": "press-f-kick.gif",
+      "myprize": "press-f-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "the-w",
+     "label": "The W",
+     "source": "the_w.gif",
+     "files": {
+      "discord": "the-w-discord.gif",
+      "kick": "the-w-kick.gif",
+      "myprize": "the-w-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "gold-w-slam",
+     "label": "Gold W",
+     "source": "gold_w_slam.gif",
+     "files": {
+      "discord": "gold-w-slam-discord.gif",
+      "kick": "gold-w-slam-kick.gif",
+      "myprize": "gold-w-slam-myprize.webp"
+     },
+     "discord_how": "downscaled",
+     "kick_how": "original",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "wizard-emoji-master",
+     "label": "Emoji Master",
+     "source": "wizard_emoji_master.gif",
+     "files": {
+      "discord": "wizard-emoji-master-discord.gif",
+      "kick": "wizard-emoji-master-kick.gif",
+      "myprize": "wizard-emoji-master-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "switch",
+     "label": "The Switch",
+     "source": "switch.gif",
+     "files": {
+      "discord": "switch-discord.gif",
+      "kick": "switch-kick.gif",
+      "myprize": "switch-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "calculated",
+     "label": "Calculated",
+     "source": "calculated.gif",
+     "files": {
+      "discord": "calculated-discord.gif",
+      "kick": "calculated-kick.gif",
+      "myprize": "calculated-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "uploading",
+     "label": "Uploading",
+     "source": "uploading.gif",
+     "files": {
+      "discord": "uploading-discord.gif",
+      "kick": "uploading-kick.gif",
+      "myprize": "uploading-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "copium-tank",
+     "label": "Copium Tank",
+     "source": "copium_tank.gif",
+     "files": {
+      "discord": "copium-tank-discord.gif",
+      "kick": "copium-tank-kick.gif",
+      "myprize": "copium-tank-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "clown-checklist",
+     "label": "Clown Checklist",
+     "source": "clown_checklist.gif",
+     "files": {
+      "discord": "clown-checklist-discord.gif",
+      "kick": "clown-checklist-kick.gif",
+      "myprize": "clown-checklist-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "eyes-on-me",
+     "label": "Eyes On Me",
+     "source": "eyes_on_me.gif",
+     "files": {
+      "discord": "eyes-on-me-discord.gif",
+      "kick": "eyes-on-me-kick.gif",
+      "myprize": "eyes-on-me-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "mic-drop",
+     "label": "Mic Drop",
+     "source": "mic_drop.gif",
+     "files": {
+      "discord": "mic-drop-discord.gif",
+      "kick": "mic-drop-kick.gif",
+      "myprize": "mic-drop-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "chef-kiss",
+     "label": "Chef Kiss",
+     "source": "chef_kiss.gif",
+     "files": {
+      "discord": "chef-kiss-discord.gif",
+      "kick": "chef-kiss-kick.gif",
+      "myprize": "chef-kiss-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "salt-pour",
+     "label": "Salt Pour",
+     "source": "salt_pour.gif",
+     "files": {
+      "discord": "salt-pour-discord.gif",
+      "kick": "salt-pour-kick.gif",
+      "myprize": "salt-pour-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "rug-pull",
+     "label": "Rug Pull",
+     "source": "rug_pull.gif",
+     "files": {
+      "discord": "rug-pull-discord.gif",
+      "kick": "rug-pull-kick.gif",
+      "myprize": "rug-pull-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "red-alert",
+     "label": "Red Alert",
+     "source": "red_alert.gif",
+     "files": {
+      "discord": "red-alert-discord.gif",
+      "kick": "red-alert-kick.gif",
+      "myprize": "red-alert-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "popcorn",
+     "label": "Popcorn",
+     "source": "popcorn.gif",
+     "files": {
+      "discord": "popcorn-discord.gif",
+      "kick": "popcorn-kick.gif",
+      "myprize": "popcorn-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "desk-fan",
+     "label": "Desk Fan",
+     "source": "desk_fan.gif",
+     "files": {
+      "discord": "desk-fan-discord.gif",
+      "kick": "desk-fan-kick.gif",
+      "myprize": "desk-fan-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    }
+   ]
+  },
+  {
+   "id": "wins",
+   "title": "Wins, loot and games",
+   "emotes": [
+    {
+     "id": "arcade-pusher",
+     "label": "Arcade Pusher",
+     "source": "arcade_pusher.gif",
+     "files": {
+      "discord": "arcade-pusher-discord.gif",
+      "kick": "arcade-pusher-kick.gif",
+      "myprize": "arcade-pusher-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "coin-tower",
+     "label": "Coin Tower",
+     "source": "coin_tower.gif",
+     "files": {
+      "discord": "coin-tower-discord.gif",
+      "kick": "coin-tower-kick.gif",
+      "myprize": "coin-tower-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "slot-777",
+     "label": "Slot 777",
+     "source": "slot_777.gif",
+     "files": {
+      "discord": "slot-777-discord.gif",
+      "kick": "slot-777-kick.gif",
+      "myprize": "slot-777-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "the-comma",
+     "label": "Big Win",
+     "source": "the_comma.gif",
+     "files": {
+      "discord": "the-comma-discord.gif",
+      "kick": "the-comma-kick.gif",
+      "myprize": "the-comma-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "vault-open",
+     "label": "Vault Open",
+     "source": "vault_open.gif",
+     "files": {
+      "discord": "vault-open-discord.gif",
+      "kick": "vault-open-kick.gif",
+      "myprize": "vault-open-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "extra-club",
+     "label": "Extra Club",
+     "source": "extra_club.gif",
+     "files": {
+      "discord": "extra-club-discord.gif",
+      "kick": "extra-club-kick.gif",
+      "myprize": "extra-club-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "money-fire",
+     "label": "Money Fire",
+     "source": "money_fire.gif",
+     "files": {
+      "discord": "money-fire-discord.gif",
+      "kick": "money-fire-kick.gif",
+      "myprize": "money-fire-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "money-flip",
+     "label": "Money Flip",
+     "source": "money_flip.gif",
+     "files": {
+      "discord": "money-flip-discord.gif",
+      "kick": "money-flip-kick.gif",
+      "myprize": "money-flip-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "giftbox-money",
+     "label": "Giftbox Money",
+     "source": "giftbox_money.gif",
+     "files": {
+      "discord": "giftbox-money-discord.gif",
+      "kick": "giftbox-money-kick.gif",
+      "myprize": "giftbox-money-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "gift-open",
+     "label": "Gift Open",
+     "source": "gift_open.gif",
+     "files": {
+      "discord": "gift-open-discord.gif",
+      "kick": "gift-open-kick.gif",
+      "myprize": "gift-open-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "epic-bingo",
+     "label": "Bingo",
+     "source": "epic_bingo.gif",
+     "files": {
+      "discord": "epic-bingo-discord.gif",
+      "kick": "epic-bingo-kick.gif",
+      "myprize": "epic-bingo-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "controller",
+     "label": "Controller",
+     "source": "controller.gif",
+     "files": {
+      "discord": "controller-discord.gif",
+      "kick": "controller-kick.gif",
+      "myprize": "controller-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "combo",
+     "label": "Combo",
+     "source": "combo.gif",
+     "files": {
+      "discord": "combo-discord.gif",
+      "kick": "combo-kick.gif",
+      "myprize": "combo-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "combo-hook",
+     "label": "Combo Hook",
+     "source": "combo_hook.gif",
+     "files": {
+      "discord": "combo-hook-discord.gif",
+      "kick": "combo-hook-kick.gif",
+      "myprize": "combo-hook-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "hype-train",
+     "label": "Hype Train",
+     "source": "hype_train.gif",
+     "files": {
+      "discord": "hype-train-discord.gif",
+      "kick": "hype-train-kick.gif",
+      "myprize": "hype-train-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-blue",
+     "label": "Diamond Blue",
+     "source": "diamond_blue.gif",
+     "files": {
+      "discord": "diamond-blue-discord.gif",
+      "kick": "diamond-blue-kick.gif",
+      "myprize": "diamond-blue-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-cycle",
+     "label": "Diamond Cycle",
+     "source": "diamond_cycle.gif",
+     "files": {
+      "discord": "diamond-cycle-discord.gif",
+      "kick": "diamond-cycle-kick.gif",
+      "myprize": "diamond-cycle-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-purple",
+     "label": "Diamond Purple",
+     "source": "diamond_purple.gif",
+     "files": {
+      "discord": "diamond-purple-discord.gif",
+      "kick": "diamond-purple-kick.gif",
+      "myprize": "diamond-purple-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-rain",
+     "label": "Diamond Rain",
+     "source": "diamond_rain.gif",
+     "files": {
+      "discord": "diamond-rain-discord.gif",
+      "kick": "diamond-rain-kick.gif",
+      "myprize": "diamond-rain-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-red",
+     "label": "Diamond Red",
+     "source": "diamond_red.gif",
+     "files": {
+      "discord": "diamond-red-discord.gif",
+      "kick": "diamond-red-kick.gif",
+      "myprize": "diamond-red-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-shift",
+     "label": "Diamond Shift",
+     "source": "diamond_shift.gif",
+     "files": {
+      "discord": "diamond-shift-discord.gif",
+      "kick": "diamond-shift-kick.gif",
+      "myprize": "diamond-shift-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "diamond-sparkle",
+     "label": "Diamond Sparkle",
+     "source": "diamond_sparkle.gif",
+     "files": {
+      "discord": "diamond-sparkle-discord.gif",
+      "kick": "diamond-sparkle-kick.gif",
+      "myprize": "diamond-sparkle-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "purple-diamond",
+     "label": "Purple Diamond",
+     "source": "purple_diamond.gif",
+     "files": {
+      "discord": "purple-diamond-discord.gif",
+      "kick": "purple-diamond-kick.gif",
+      "myprize": "purple-diamond-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "candy-storm",
+     "label": "Candy Storm",
+     "source": "candy_storm.gif",
+     "files": {
+      "discord": "candy-storm-discord.gif",
+      "kick": "candy-storm-kick.gif",
+      "myprize": "candy-storm-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "steak-stake",
+     "label": "Steak Stake",
+     "source": "steak_stake.gif",
+     "files": {
+      "discord": "steak-stake-discord.gif",
+      "kick": "steak-stake-kick.gif",
+      "myprize": "steak-stake-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    }
+   ]
+  },
+  {
+   "id": "love",
+   "title": "Love, cheers and good vibes",
+   "emotes": [
+    {
+     "id": "beating-heart",
+     "label": "Beating Heart",
+     "source": "beating_heart.gif",
+     "files": {
+      "discord": "beating-heart-discord.gif",
+      "kick": "beating-heart-kick.gif",
+      "myprize": "beating-heart-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "heart-minimal",
+     "label": "Heart Minimal",
+     "source": "heart_minimal.gif",
+     "files": {
+      "discord": "heart-minimal-discord.gif",
+      "kick": "heart-minimal-kick.gif",
+      "myprize": "heart-minimal-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "heart-pastel",
+     "label": "Heart Pastel",
+     "source": "heart_pastel.gif",
+     "files": {
+      "discord": "heart-pastel-discord.gif",
+      "kick": "heart-pastel-kick.gif",
+      "myprize": "heart-pastel-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "heart-premium",
+     "label": "Heart Premium",
+     "source": "heart_premium.gif",
+     "files": {
+      "discord": "heart-premium-discord.gif",
+      "kick": "heart-premium-kick.gif",
+      "myprize": "heart-premium-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "love-positivity",
+     "label": "Love Positivity",
+     "source": "love_positivity.gif",
+     "files": {
+      "discord": "love-positivity-discord.gif",
+      "kick": "love-positivity-kick.gif",
+      "myprize": "love-positivity-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "neon-love-goodvibes",
+     "label": "Good Vibes",
+     "source": "neon_love_goodvibes.gif",
+     "files": {
+      "discord": "neon-love-goodvibes-discord.gif",
+      "kick": "neon-love-goodvibes-kick.gif",
+      "myprize": "neon-love-goodvibes-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "neon-love-heart",
+     "label": "Neon Love Heart",
+     "source": "neon_love_heart.gif",
+     "files": {
+      "discord": "neon-love-heart-discord.gif",
+      "kick": "neon-love-heart-kick.gif",
+      "myprize": "neon-love-heart-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "neon-love-sign",
+     "label": "Neon Love Sign",
+     "source": "neon_love_sign.gif",
+     "files": {
+      "discord": "neon-love-sign-discord.gif",
+      "kick": "neon-love-sign-kick.gif",
+      "myprize": "neon-love-sign-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "lovecat",
+     "label": "Lovecat",
+     "source": "lovecat.gif",
+     "files": {
+      "discord": "lovecat-discord.gif",
+      "kick": "lovecat-kick.gif",
+      "myprize": "lovecat-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "bear-hug",
+     "label": "Bear Hug",
+     "source": "bear_hug.gif",
+     "files": {
+      "discord": "bear-hug-discord.gif",
+      "kick": "bear-hug-kick.gif",
+      "myprize": "bear-hug-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "lip-gloss",
+     "label": "Lip Gloss",
+     "source": "lip_gloss.gif",
+     "files": {
+      "discord": "lip-gloss-discord.gif",
+      "kick": "lip-gloss-kick.gif",
+      "myprize": "lip-gloss-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "butterfly",
+     "label": "Butterfly",
+     "source": "butterfly.gif",
+     "files": {
+      "discord": "butterfly-discord.gif",
+      "kick": "butterfly-kick.gif",
+      "myprize": "butterfly-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "sunflower",
+     "label": "Sunflower",
+     "source": "sunflower.gif",
+     "files": {
+      "discord": "sunflower-discord.gif",
+      "kick": "sunflower-kick.gif",
+      "myprize": "sunflower-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "cheers",
+     "label": "Cheers",
+     "source": "cheers.gif",
+     "files": {
+      "discord": "cheers-discord.gif",
+      "kick": "cheers-kick.gif",
+      "myprize": "cheers-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "morning-cheers",
+     "label": "Morning Cheers",
+     "source": "morning_cheers.gif",
+     "files": {
+      "discord": "morning-cheers-discord.gif",
+      "kick": "morning-cheers-kick.gif",
+      "myprize": "morning-cheers-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "coffee-cheers",
+     "label": "Coffee Cheers",
+     "source": "coffee_cheers.gif",
+     "files": {
+      "discord": "coffee-cheers-discord.gif",
+      "kick": "coffee-cheers-kick.gif",
+      "myprize": "coffee-cheers-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "beer-mug",
+     "label": "Beer Mug",
+     "source": "beer_mug.gif",
+     "files": {
+      "discord": "beer-mug-discord.gif",
+      "kick": "beer-mug-kick.gif",
+      "myprize": "beer-mug-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "beer-pong",
+     "label": "Beer Pong",
+     "source": "beer_pong.gif",
+     "files": {
+      "discord": "beer-pong-discord.gif",
+      "kick": "beer-pong-kick.gif",
+      "myprize": "beer-pong-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "party-emote",
+     "label": "Party",
+     "source": "party_emote.gif",
+     "files": {
+      "discord": "party-emote-discord.gif",
+      "kick": "party-emote-kick.gif",
+      "myprize": "party-emote-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "nightclub",
+     "label": "Nightclub",
+     "source": "nightclub.gif",
+     "files": {
+      "discord": "nightclub-discord.gif",
+      "kick": "nightclub-kick.gif",
+      "myprize": "nightclub-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "dj-drop",
+     "label": "DJ Drop",
+     "source": "dj_drop.gif",
+     "files": {
+      "discord": "dj-drop-discord.gif",
+      "kick": "dj-drop-kick.gif",
+      "myprize": "dj-drop-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "fast-food-combo",
+     "label": "Fast Food Combo",
+     "source": "fast_food_combo.gif",
+     "files": {
+      "discord": "fast-food-combo-discord.gif",
+      "kick": "fast-food-combo-kick.gif",
+      "myprize": "fast-food-combo-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "peapod-grow",
+     "label": "Peapod Grow",
+     "source": "peapod_grow.gif",
+     "files": {
+      "discord": "peapod-grow-discord.gif",
+      "kick": "peapod-grow-kick.gif",
+      "myprize": "peapod-grow-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "peapod-grow-art",
+     "label": "Peapod Sprout",
+     "source": "peapod_grow_art.gif",
+     "files": {
+      "discord": "peapod-grow-art-discord.gif",
+      "kick": "peapod-grow-art-kick.gif",
+      "myprize": "peapod-grow-art-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    }
+   ]
+  },
+  {
+   "id": "action",
+   "title": "Action and power",
+   "emotes": [
+    {
+     "id": "broken-sword",
+     "label": "Broken Sword",
+     "source": "broken_sword.gif",
+     "files": {
+      "discord": "broken-sword-discord.gif",
+      "kick": "broken-sword-kick.gif",
+      "myprize": "broken-sword-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "holy-sword",
+     "label": "Holy Sword",
+     "source": "holy_sword.gif",
+     "files": {
+      "discord": "holy-sword-discord.gif",
+      "kick": "holy-sword-kick.gif",
+      "myprize": "holy-sword-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "playful-sword",
+     "label": "Playful Sword",
+     "source": "playful_sword.gif",
+     "files": {
+      "discord": "playful-sword-discord.gif",
+      "kick": "playful-sword-kick.gif",
+      "myprize": "playful-sword-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "rage-sword",
+     "label": "Rage Sword",
+     "source": "rage_sword.gif",
+     "files": {
+      "discord": "rage-sword-discord.gif",
+      "kick": "rage-sword-kick.gif",
+      "myprize": "rage-sword-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "victory-sword",
+     "label": "Victory Sword",
+     "source": "victory_sword.gif",
+     "files": {
+      "discord": "victory-sword-discord.gif",
+      "kick": "victory-sword-kick.gif",
+      "myprize": "victory-sword-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "firebolt-animated",
+     "label": "Firebolt",
+     "source": "firebolt_animated.gif",
+     "files": {
+      "discord": "firebolt-animated-discord.gif",
+      "kick": "firebolt-animated-kick.gif",
+      "myprize": "firebolt-animated-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "firebolt-sidestrike",
+     "label": "Firebolt Sidestrike",
+     "source": "firebolt_sidestrike.gif",
+     "files": {
+      "discord": "firebolt-sidestrike-discord.gif",
+      "kick": "firebolt-sidestrike-kick.gif",
+      "myprize": "firebolt-sidestrike-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "firebolt-strike",
+     "label": "Firebolt Strike",
+     "source": "firebolt_strike.gif",
+     "files": {
+      "discord": "firebolt-strike-discord.gif",
+      "kick": "firebolt-strike-kick.gif",
+      "myprize": "firebolt-strike-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "epic-lightning",
+     "label": "Epic Lightning",
+     "source": "epic_lightning.gif",
+     "files": {
+      "discord": "epic-lightning-discord.gif",
+      "kick": "epic-lightning-kick.gif",
+      "myprize": "epic-lightning-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "hammer-nuke",
+     "label": "Hammer Nuke",
+     "source": "hammer_nuke.gif",
+     "files": {
+      "discord": "hammer-nuke-discord.gif",
+      "kick": "hammer-nuke-kick.gif",
+      "myprize": "hammer-nuke-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "nuke",
+     "label": "Nuke",
+     "source": "nuke.gif",
+     "files": {
+      "discord": "nuke-discord.gif",
+      "kick": "nuke-kick.gif",
+      "myprize": "nuke-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "pow-punch",
+     "label": "Pow Punch",
+     "source": "pow_punch.gif",
+     "files": {
+      "discord": "pow-punch-discord.gif",
+      "kick": "pow-punch-kick.gif",
+      "myprize": "pow-punch-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "double-jab",
+     "label": "Double Jab",
+     "source": "double_jab.gif",
+     "files": {
+      "discord": "double-jab-discord.gif",
+      "kick": "double-jab-kick.gif",
+      "myprize": "double-jab-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "dragon-roar",
+     "label": "Dragon Roar",
+     "source": "dragon_roar.gif",
+     "files": {
+      "discord": "dragon-roar-discord.gif",
+      "kick": "dragon-roar-kick.gif",
+      "myprize": "dragon-roar-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "soul-reaper",
+     "label": "Soul Reaper",
+     "source": "soul_reaper.gif",
+     "files": {
+      "discord": "soul-reaper-discord.gif",
+      "kick": "soul-reaper-kick.gif",
+      "myprize": "soul-reaper-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "drop-dead",
+     "label": "Drop Dead",
+     "source": "drop_dead.gif",
+     "files": {
+      "discord": "drop-dead-discord.gif",
+      "kick": "drop-dead-kick.gif",
+      "myprize": "drop-dead-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "magic-book",
+     "label": "Magic Book",
+     "source": "magic_book.gif",
+     "files": {
+      "discord": "magic-book-discord.gif",
+      "kick": "magic-book-kick.gif",
+      "myprize": "magic-book-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "pharaoh",
+     "label": "Pharaoh",
+     "source": "pharaoh.gif",
+     "files": {
+      "discord": "pharaoh-discord.gif",
+      "kick": "pharaoh-kick.gif",
+      "myprize": "pharaoh-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "oriental-pearl",
+     "label": "Oriental Pearl",
+     "source": "oriental_pearl.gif",
+     "files": {
+      "discord": "oriental-pearl-discord.gif",
+      "kick": "oriental-pearl-kick.gif",
+      "myprize": "oriental-pearl-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "pushups",
+     "label": "Pushups",
+     "source": "pushups.gif",
+     "files": {
+      "discord": "pushups-discord.gif",
+      "kick": "pushups-kick.gif",
+      "myprize": "pushups-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "melting-hot",
+     "label": "Melting Hot",
+     "source": "melting_hot.gif",
+     "files": {
+      "discord": "melting-hot-discord.gif",
+      "kick": "melting-hot-kick.gif",
+      "myprize": "melting-hot-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "poke-rock",
+     "label": "Poke Rock",
+     "source": "poke_rock.gif",
+     "files": {
+      "discord": "poke-rock-discord.gif",
+      "kick": "poke-rock-kick.gif",
+      "myprize": "poke-rock-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "poke-stick",
+     "label": "Poke Stick",
+     "source": "poke_stick.gif",
+     "files": {
+      "discord": "poke-stick-discord.gif",
+      "kick": "poke-stick-kick.gif",
+      "myprize": "poke-stick-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    }
+   ]
+  },
+  {
+   "id": "animals",
+   "title": "Animals and outdoors",
+   "emotes": [
+    {
+     "id": "howling-wolf",
+     "label": "Howling Wolf",
+     "source": "howling_wolf.gif",
+     "files": {
+      "discord": "howling-wolf-discord.gif",
+      "kick": "howling-wolf-kick.gif",
+      "myprize": "howling-wolf-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "metal-cat",
+     "label": "Metal Cat",
+     "source": "metal_cat.gif",
+     "files": {
+      "discord": "metal-cat-discord.gif",
+      "kick": "metal-cat-kick.gif",
+      "myprize": "metal-cat-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "tacocat-dog",
+     "label": "Tacocat",
+     "source": "tacocat_dog.gif",
+     "files": {
+      "discord": "tacocat-dog-discord.gif",
+      "kick": "tacocat-dog-kick.gif",
+      "myprize": "tacocat-dog-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "bad-kitty",
+     "label": "Bad Kitty",
+     "source": "bad_kitty.gif",
+     "files": {
+      "discord": "bad-kitty-discord.gif",
+      "kick": "bad-kitty-kick.gif",
+      "myprize": "bad-kitty-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "squirrel-dash",
+     "label": "Squirrel Dash",
+     "source": "squirrel_dash.gif",
+     "files": {
+      "discord": "squirrel-dash-discord.gif",
+      "kick": "squirrel-dash-kick.gif",
+      "myprize": "squirrel-dash-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "squirrel-trees",
+     "label": "Squirrel Trees",
+     "source": "squirrel_trees.gif",
+     "files": {
+      "discord": "squirrel-trees-discord.gif",
+      "kick": "squirrel-trees-kick.gif",
+      "myprize": "squirrel-trees-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "duck-hunter",
+     "label": "Duck Hunter",
+     "source": "duck_hunter.gif",
+     "files": {
+      "discord": "duck-hunter-discord.gif",
+      "kick": "duck-hunter-kick.gif",
+      "myprize": "duck-hunter-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "unicorn-fly",
+     "label": "Unicorn Fly",
+     "source": "unicorn_fly.gif",
+     "files": {
+      "discord": "unicorn-fly-discord.gif",
+      "kick": "unicorn-fly-kick.gif",
+      "myprize": "unicorn-fly-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "big-catch",
+     "label": "Big Catch",
+     "source": "big_catch.gif",
+     "files": {
+      "discord": "big-catch-discord.gif",
+      "kick": "big-catch-kick.gif",
+      "myprize": "big-catch-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "ice-fishing",
+     "label": "Ice Fishing",
+     "source": "ice_fishing.gif",
+     "files": {
+      "discord": "ice-fishing-discord.gif",
+      "kick": "ice-fishing-kick.gif",
+      "myprize": "ice-fishing-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "cruise",
+     "label": "Cruise",
+     "source": "cruise.gif",
+     "files": {
+      "discord": "cruise-discord.gif",
+      "kick": "cruise-kick.gif",
+      "myprize": "cruise-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    },
+    {
+     "id": "making-waves",
+     "label": "Making Waves",
+     "source": "making_waves.gif",
+     "files": {
+      "discord": "making-waves-discord.gif",
+      "kick": "making-waves-kick.gif",
+      "myprize": "making-waves-myprize.webp"
+     },
+     "discord_how": "original",
+     "kick_how": "cached",
+     "myprize_how": "cached"
+    }
+   ]
+  }
+ ],
+ "zip": "hos-emotes-discord-myprize.zip"
+}
