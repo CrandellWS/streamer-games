@@ -1,6 +1,0 @@
-Kush Crush (test build)
-
-The files under play/kush-crush/game/ are a compiled build of a game that includes licensed
-third-party code and art. They are NOT covered by this repository's MIT licence and may not be
-reused, modified or redistributed. All rights reserved by their owners. Everything else in this
-repository stays under the MIT licence.
